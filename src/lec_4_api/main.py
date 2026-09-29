@@ -1,15 +1,15 @@
-
-import requests
-from .database import test
+from .db.database import create_pool
+from .config import load_config
 from fastapi import FastAPI
 
 
 
+config = load_config()
+pool = create_pool(config)
 
-def main():
-    test()
+app = FastAPI()
 
 
 
-if __name__ == "__main__":
-    main()
+
+
