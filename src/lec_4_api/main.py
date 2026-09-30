@@ -1,11 +1,14 @@
 from .db.database import create_pool
 from .config import load_config
-from fastapi import FastAPI
+from .repositories.account_repository import AccountRepository
 
+
+from fastapi import FastAPI
 from contextlib import asynccontextmanager
 import subprocess
 import os
 
+# When testing, have both db create and db set
 @asynccontextmanager
 async def my_startup(app: FastAPI):
     # START UP
@@ -44,11 +47,11 @@ def db_set_test():
         check=True,
     )
 
-
+app = FastAPI(lifespan=my_startup)
 config = load_config()
 pool = create_pool(config)
-app = FastAPI(lifespan=my_startup)
 
+account_repo = AccountRepository()
 
 
 
