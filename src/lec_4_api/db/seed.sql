@@ -3,11 +3,11 @@ This will reset table
 */
 TRUNCATE TABLE accounts, users RESTART IDENTITY CASCADE;
 
-INSERT INTO users (name, email)
+INSERT INTO users (name, email, password)
 VALUES
-    ('Faker X', 'faker@gmail.com'),
-    ('Jane Smith', 'jane@example.com'),
-    ('Bob Wilson', 'bob@example.com');
+    ('Faker X', 'faker@gmail.com', '12345678q'),
+    ('Jane Smith', 'jane@example.com', '12345678q'),
+    ('Bob Wilson', 'bob@example.com', '12345678q');
 
 INSERT INTO accounts(user_id, account_name, currency, balance)
 VALUES
