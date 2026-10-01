@@ -1,6 +1,9 @@
 from .db.database import create_pool
 from .config import load_config
+from .repositories.users_repository import UserRepository
 from .repositories.account_repository import AccountRepository
+
+from .services.user_services import UserServices
 from .services.account_services import AccountServices
 
 
@@ -52,12 +55,17 @@ app = FastAPI(lifespan=my_startup)
 config = load_config()
 pool = create_pool(config)
 
+user_repo = UserRepository()
+user_service = UserServices(user_repo)
+
 account_repo = AccountRepository()
 account_service = AccountServices(account_repo)
 
 
 
-#BEFORE ROUTER SET HER INSTEAD OF ROUTES.PY
+
+
+#BEFORE ROUTER SET APP is here INSTEAD OF ROUTES.PY
 @app.get('/account/{account_id}/balance')
 def get_balance(user_id, account_id):
     try:
@@ -65,6 +73,17 @@ def get_balance(user_id, account_id):
             balance = account_service.get_balance(conn , user_id, account_id)
 
         return {'balance' : balance}
+
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+@app.get('/users/{user_id}/info')
+def get_info(user_id):
+    try:
+        with pool.connection() as conn:
+            user_info = user_service.get_info(conn , user_id)
+
+        return user_info
 
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
