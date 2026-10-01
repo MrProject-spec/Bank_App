@@ -1,9 +1,10 @@
 from .db.database import create_pool
 from .config import load_config
 from .repositories.account_repository import AccountRepository
+from .services.account_services import AccountServices
 
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from contextlib import asynccontextmanager
 import subprocess
 import os
@@ -52,8 +53,18 @@ config = load_config()
 pool = create_pool(config)
 
 account_repo = AccountRepository()
+account_service = AccountServices(account_repo)
 
 
 
+#BEFORE ROUTER SET HER INSTEAD OF ROUTES.PY
+@app.get('/account/{account_id}/balance')
+def get_balance(user_id, account_id):
+    try:
+        with pool.connection() as conn:
+            balance = account_service.get_balance(conn , user_id, account_id)
 
+        return {'balance' : balance}
 
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
