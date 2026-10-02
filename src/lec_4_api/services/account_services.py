@@ -1,3 +1,4 @@
+from psycopg.errors import UniqueViolation, CheckViolation
 
 class AccountServices():
     def __init__(self, account_repo):
@@ -10,4 +11,7 @@ class AccountServices():
             raise ValueError("Account not found.")
 
         return row['balance']
-    
+
+    def create_account(self, conn , account):
+            self.account_repo.create_account(conn, account)
+        

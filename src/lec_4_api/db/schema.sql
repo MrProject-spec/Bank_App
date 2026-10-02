@@ -2,7 +2,7 @@ DROP TABLE IF EXISTS accounts;
 DROP TABLE IF EXISTS users;
 
 CREATE TABLE users(
-    id BIGSERIAL PRIMARY KEY,
+    user_id BIGSERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
     password VARCHAR(100) NOT NULL,
@@ -11,7 +11,7 @@ CREATE TABLE users(
 );
 
 CREATE TABLE accounts(
-    id BIGSERIAL PRIMARY KEY,
+    account_id BIGSERIAL PRIMARY KEY,
     user_id BIGINT NOT NULL,
     account_name VARCHAR(30) NOT NULL,
     currency CHAR(3) NOT NULL,
@@ -19,7 +19,7 @@ CREATE TABLE accounts(
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
 
 
-    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
 
     CONSTRAINT positive_balance
         check (balance >= 0),

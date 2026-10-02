@@ -9,11 +9,21 @@ class UserRepository():
                 '''
                 SELECT *
                 FROM users
-                WHERE id = %s 
+                WHERE  user_id = %s 
                 ''',
                 (user_id,)
             )
             return cur.fetchone()
+
+    def create_user(self, conn, user):
+        with conn.cursor() as cur:
+            cur.execute(
+                '''
+                INSERT INTO users (name, email, password)
+                VALUES (%s, %s, %s)
+                ''',
+                (user.name, user.email, user.password)
+            )
 
         
 

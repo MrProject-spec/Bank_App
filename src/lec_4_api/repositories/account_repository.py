@@ -7,15 +7,19 @@ class AccountRepository():
                 '''
                 SELECT balance
                 FROM accounts
-                WHERE id = %s
+                WHERE account_id = %s
                     AND user_id = %s 
                 ''',
                 (account_id, owner_user_id)
             )
             return cur.fetchone()
 
-    def create_account(self, conn, owner_user_id):
+    def create_account(self, conn, account):
         with conn.cursor() as cur:
             cur.execute(
-                ...
+                '''
+                INSERT INTO accounts (user_id, account_name, currency)
+                VALUES (%s, %s, %s)
+                ''',
+                (account.user_id, account.account_name, account.currency)
             )

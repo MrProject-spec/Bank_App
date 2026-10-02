@@ -7,6 +7,8 @@ from .services.user_services import UserServices
 from .services.account_services import AccountServices
 
 
+from typing import Literal
+from pydantic import BaseModel, EmailStr, Field
 from fastapi import FastAPI, HTTPException
 from contextlib import asynccontextmanager
 import subprocess
@@ -14,10 +16,10 @@ import os
 
 # When testing, have both db create and db set
 @asynccontextmanager
-async def my_startup(app: FastAPI):
-    # START UP
-    db_create()
-    db_set_test()
+async def my_startup(bank_app: FastAPI):
+    # START UP / when cleaning and reseting db
+    #db_create()
+    #db_set_test()
     
     yield 
     # SHUTDOWN
@@ -51,7 +53,7 @@ def db_set_test():
         check=True,
     )
 
-app = FastAPI(lifespan=my_startup)
+bank_app = FastAPI(lifespan=my_startup)
 config = load_config()
 pool = create_pool(config)
 
@@ -66,7 +68,7 @@ account_service = AccountServices(account_repo)
 
 
 #BEFORE ROUTER SET APP is here INSTEAD OF ROUTES.PY
-@app.get('/account/{account_id}/balance')
+@bank_app.get('/account/{account_id}/balance')
 def get_balance(user_id, account_id):
     try:
         with pool.connection() as conn:
@@ -77,7 +79,7 @@ def get_balance(user_id, account_id):
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
 
-@app.get('/users/{user_id}/info')
+@bank_app.get('/users/{user_id}/info')
 def get_info(user_id):
     try:
         with pool.connection() as conn:
@@ -87,3 +89,42 @@ def get_info(user_id):
 
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
+
+
+
+class CreateUser(BaseModel):
+    name: str = Field(max_length=100)
+    email: EmailStr = Field(max_length=255)
+    password: str 
+
+class CreateAccount(BaseModel):
+    user_id: int
+    account_name: Literal['Personal', 'Business','Savings']
+    currency: Literal['JPY', 'EUR','USD', 'GBP']
+
+
+@bank_app.post('/users/create')
+def create_user(user: CreateUser):
+    try: 
+        with pool.connection() as conn:
+            user_service.create_user(conn, user)
+
+         
+        return {"message": "User created."}
+
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+
+
+
+@bank_app.post('/accounts/create')
+def create_account(account: CreateAccount):
+    try: 
+        with pool.connection() as conn:
+            account_service.create_account(conn, account)
+        
+        return {"message": "Account created."}
+
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
+

@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from ..main import app, account_service, pool
+from ..main import bank_app, account_service, pool
 
 
 '''

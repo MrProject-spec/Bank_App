@@ -1,3 +1,4 @@
+from psycopg.errors import UniqueViolation, CheckViolation
 
 class UserServices():
     def __init__(self, user_repo):
@@ -10,4 +11,12 @@ class UserServices():
             raise ValueError("User not found.")
 
         return row
-    
+
+    def create_user(self, conn , user):
+        try:
+            self.user_repo.create_user(conn, user)
+        except UniqueViolation:
+            raise ValueError("Email already exist.")
+        
+        except CheckViolation:
+            raise ValueError("Password does not meet the requirements.")
