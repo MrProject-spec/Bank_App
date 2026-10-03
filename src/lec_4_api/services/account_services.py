@@ -13,5 +13,14 @@ class AccountServices():
         return row['balance']
 
     def create_account(self, conn , account):
-            self.account_repo.create_account(conn, account)
-        
+        self.account_repo.create_account(conn, account)
+
+    def deposit_balance(self, conn, deposit):
+        if deposit.amount_to_deposit <= 0:
+            raise ValueError('Deposit amount must be greater than zero')
+        self.account_repo.deposit_balance(conn, deposit)
+
+    def withdraw_balance(self, conn, withdraw):
+        if withdraw.amount_to_withdraw <= 0:
+            raise ValueError('Withdraw amount must be greater than zero')
+        self.account_repo.withdraw_balance(conn, withdraw)

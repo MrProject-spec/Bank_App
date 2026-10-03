@@ -1,12 +1,12 @@
 from .db.database import create_pool
 from .config import load_config
 from .repositories.users_repository import UserRepository
-from .repositories.account_repository import AccountRepository
+from .repositories.account_repository import AccountRepository, AccountNotFound, WithdrawFail
 
 from .services.user_services import UserServices
 from .services.account_services import AccountServices
 
-
+from decimal import Decimal
 from typing import Literal
 from pydantic import BaseModel, EmailStr, Field
 from fastapi import FastAPI, HTTPException
@@ -115,12 +115,6 @@ class CreateUser(BaseModel):
     email: EmailStr = Field(max_length=255)
     password: str 
 
-class CreateAccount(BaseModel):
-    user_id: int
-    account_name: Literal['Personal', 'Business','Savings']
-    currency: Literal['JPY', 'EUR','USD', 'GBP']
-
-
 @bank_app.post('/users/create')
 def create_user(user: CreateUser):
     try: 
@@ -133,7 +127,10 @@ def create_user(user: CreateUser):
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
 
-
+class CreateAccount(BaseModel):
+    user_id: int
+    account_name: Literal['Personal', 'Business','Savings']
+    currency: Literal['JPY', 'EUR','USD', 'GBP']
 
 @bank_app.post('/accounts/create')
 def create_account(account: CreateAccount):
@@ -146,3 +143,38 @@ def create_account(account: CreateAccount):
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
 
+class Deposit(BaseModel):
+    user_id: int
+    account_id: int
+    amount_to_deposit: Decimal = Field(gt=0)
+
+@bank_app.post('/accounts/deposit')
+def deposit_balance(deposit: Deposit):
+    try: 
+        with pool.connection() as conn:
+            account_service.deposit_balance(conn, deposit)   
+        return {'message": "Deposit successful'}
+
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    except AccountNotFound as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+class Withdraw(BaseModel):
+    user_id: int
+    account_id: int
+    amount_to_withdraw: Decimal = Field(gt=0)
+
+@bank_app.post('/accounts/withdraw')
+def withdraw_balance(withdraw: Withdraw):
+    try: 
+        with pool.connection() as conn:
+            account_service.withdraw_balance(conn, withdraw)   
+        return {'message": "Withdraw successful'}
+
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    except WithdrawFail as e:
+        raise HTTPException(status_code=404, detail=str(e))

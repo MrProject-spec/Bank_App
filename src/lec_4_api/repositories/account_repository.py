@@ -1,4 +1,15 @@
 from psycopg.rows import dict_row
+import psycopg
+
+
+
+class AccountNotFound(Exception):
+    pass
+
+class WithdrawFail(Exception):
+    pass
+
+
 
 class AccountRepository():
     def get_balance_for_user(self, conn, account_id, owner_user_id):
@@ -23,3 +34,33 @@ class AccountRepository():
                 ''',
                 (account.user_id, account.account_name, account.currency)
             )
+
+    def deposit_balance(self, conn, deposit):
+            with conn.cursor() as cur:
+                cur.execute(
+                    '''
+                    UPDATE accounts
+                    SET balance = balance + %s
+                    WHERE account_id =  %s
+                        AND user_id = %s
+                    ''',
+                    (deposit.amount_to_deposit, deposit.account_id, deposit.user_id)
+                )
+                if cur.rowcount == 0:
+                     raise AccountNotFound('Account not found.')
+
+
+    def withdraw_balance(self, conn, withdraw):
+            with conn.cursor() as cur:
+                cur.execute(
+                    '''
+                    UPDATE accounts
+                    SET balance = balance - %s
+                    WHERE account_id =  %s
+                        AND user_id = %s
+                        AND balance >= %s
+                    ''',
+                    (withdraw.amount_to_withdraw, withdraw.account_id, withdraw.user_id, withdraw.amount_to_withdraw)
+                )
+                if cur.rowcount == 0:
+                     raise WithdrawFail('Withdraw Fail to execute.')
