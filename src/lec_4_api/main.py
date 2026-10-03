@@ -68,6 +68,24 @@ account_service = AccountServices(account_repo)
 
 
 #BEFORE ROUTER SET APP is here INSTEAD OF ROUTES.PY
+ALLOWED_TABLES = {"users", "accounts"}
+@bank_app.get('/{info}')
+def get_tables(info = 'users'):
+    if info not in ALLOWED_TABLES:
+        raise HTTPException(
+            status_code=404,
+            detail='Table not found.'
+        )
+    with pool.connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                f'''
+                SELECT *
+                FROM {info}
+                '''
+            )
+            return cur.fetchall()
+
 @bank_app.get('/account/{account_id}/balance')
 def get_balance(user_id, account_id):
     try:
