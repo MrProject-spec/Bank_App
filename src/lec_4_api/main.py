@@ -178,3 +178,20 @@ def withdraw_balance(withdraw: Withdraw):
 
     except WithdrawFail as e:
         raise HTTPException(status_code=404, detail=str(e))
+
+
+class TransferAmount(BaseModel):
+    acc_from: int
+    acc_to: int
+    transfer_amount: Decimal
+
+@bank_app.post('/accounts/transfer')
+def transfer_amount(transfer: TransferAmount):
+    try:
+        with pool.connection() as conn:
+            account_service.transfer_from_to(conn, transfer)
+        return {'message' : 'Transfer successful.'}
+
+    except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+        

@@ -64,3 +64,43 @@ class AccountRepository():
                 )
                 if cur.rowcount == 0:
                      raise WithdrawFail('Withdraw Fail to execute.')
+
+    def transfer_from_to(self, conn, transfer):
+         with conn.cursor() as cur: 
+            cur.execute(
+                '''
+                SELECT account_id, user_id, balance
+                FROM accounts
+                WHERE account_id IN (%s, %s)
+                ORDER BY account_id
+                FOR UPDATE
+                ''',
+                (transfer.acc_from, transfer.acc_to)
+            )
+
+            accounts = cur.fetchall()
+
+            if len(accounts) != 2:
+                raise ValueError("One or both accounts do not exist.")
+
+            cur.execute(
+                '''
+                UPDATE accounts
+                SET balance = balance - %s
+                WHERE account_id = %s
+                    AND balance >= %s
+                ''',
+                (transfer.transfer_amount, transfer.acc_from, transfer.transfer_amount)
+            )
+            if cur.rowcount != 1:
+                raise ValueError("Insufficient funds.")
+
+            cur.execute(
+                '''
+                UPDATE accounts
+                SET balance = balance + %s
+                WHERE account_id = %s
+                ''',
+                (transfer.transfer_amount, transfer.acc_to)
+            )
+
