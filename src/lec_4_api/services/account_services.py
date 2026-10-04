@@ -1,4 +1,3 @@
-from psycopg.errors import UniqueViolation, CheckViolation
 
 class AccountServices():
     def __init__(self, account_repo):
@@ -15,15 +14,15 @@ class AccountServices():
     def create_account(self, conn , account):
         self.account_repo.create_account(conn, account)
 
-    def deposit_balance(self, conn, deposit):
+    def deposit_balance(self, conn, account_id, deposit):
         if deposit.amount_to_deposit <= 0:
             raise ValueError('Deposit amount must be greater than zero')
-        self.account_repo.deposit_balance(conn, deposit)
+        self.account_repo.deposit_balance(conn, account_id, deposit)
 
-    def withdraw_balance(self, conn, withdraw):
+    def withdraw_balance(self, conn, account_id, withdraw):
         if withdraw.amount_to_withdraw <= 0:
             raise ValueError('Withdraw amount must be greater than zero')
-        self.account_repo.withdraw_balance(conn, withdraw)
+        self.account_repo.withdraw_balance(conn, account_id, withdraw)
 
     def transfer_from_to(self, conn, transfer):
         if transfer.acc_from == transfer.acc_to:
@@ -31,3 +30,6 @@ class AccountServices():
         if transfer.transfer_amount <= 0:
             raise ValueError('Transfer amount must be greater than zero.')
         self.account_repo.transfer_from_to(conn, transfer)
+
+
+

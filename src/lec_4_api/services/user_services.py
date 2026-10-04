@@ -1,4 +1,7 @@
 from psycopg.errors import UniqueViolation, CheckViolation
+from argon2 import PasswordHasher
+
+ph = PasswordHasher()
 
 class UserServices():
     def __init__(self, user_repo):
@@ -13,10 +16,13 @@ class UserServices():
         return row
 
     def create_user(self, conn , user):
+
+        hashed_password = ph.hash(user.password) 
+        
         try:
-            self.user_repo.create_user(conn, user)
+            self.user_repo.create_user(conn, hashed_password, user)
         except UniqueViolation:
-            raise ValueError("Email already exist.")
+            raise ValueError("Email already registered.")
         
         except CheckViolation:
             raise ValueError("Password does not meet the requirements.")
