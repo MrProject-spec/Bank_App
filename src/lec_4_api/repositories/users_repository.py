@@ -25,5 +25,17 @@ class UserRepository():
                 (user.name, user.email, hashed_password)
             )
 
-        
-
+    def get_login(self, conn, email):
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(
+                '''
+                SELECT password 
+                FROM users
+                WHERE email = %s
+                ''',
+                (email,)
+            )        
+            row = cur.fetchone()
+        if row is None:
+            return None
+        return row['password']

@@ -11,7 +11,7 @@ class UserServices():
         row = self.user_repo.get_user_info(conn, user_id)
 
         if row is None:
-            raise ValueError("User not found.")
+            raise ValueError('User not found.')
 
         return row
 
@@ -22,7 +22,19 @@ class UserServices():
         try:
             self.user_repo.create_user(conn, hashed_password, user)
         except UniqueViolation:
-            raise ValueError("Email already registered.")
+            raise ValueError('Email already registered.')
         
         except CheckViolation:
-            raise ValueError("Password does not meet the requirements.")
+            raise ValueError('Password does not meet the requirements.')
+
+    def login_auth(self, conn, login):
+        login_stored = self.user_repo.get_login(conn, login.email)
+
+        if login_stored is None:
+            raise ValueError('Invalid email or password.')
+        try:
+            ph.verify(login_stored, login.password)
+        except:
+            raise ValueError('Invalid email or password.')
+
+        return True

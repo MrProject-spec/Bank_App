@@ -6,7 +6,7 @@ from ..dependencies import get_pool, get_user_service
 router = APIRouter()
 
 
-@router.get('/users/{user_id}/info')
+@router.get('/api/users/{user_id}/info')
 def get_info(user_id, pool = Depends(get_pool), user_service = Depends(get_user_service)):
     try:
         with pool.connection() as conn:
@@ -24,7 +24,7 @@ class CreateUser(BaseModel):
     email: EmailStr = Field(max_length=255)
     password: str 
 
-@router.post('/auth/register')
+@router.post('/api/auth/register')
 def create_user(user: CreateUser, pool = Depends(get_pool), user_service = Depends(get_user_service)):
     try: 
         with pool.connection() as conn:
@@ -36,3 +36,16 @@ def create_user(user: CreateUser, pool = Depends(get_pool), user_service = Depen
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
 
+
+class LoginUser(BaseModel):
+    email: EmailStr = Field(max_length=255)
+    password: str 
+
+@router.post('/api/auth/login')
+def login_user(login: LoginUser, pool = Depends(get_pool), user_service = Depends(get_user_service)):
+    try:
+        with pool.connection() as conn:
+            user_service.login_auth(conn, login)
+        return {'message': 'Login successful.'}
+    except ValueError as e:
+        raise HTTPException(status_code=401, detail=str(e))
