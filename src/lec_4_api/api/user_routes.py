@@ -1,15 +1,22 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Response
 from pydantic import BaseModel, Field, EmailStr
 
+from ..core.security import ACCESS_TOKEN_EXPIRE_MINUTES
+
 from ..dependencies import get_pool, get_user_service
+from ..core.security import create_access_token, get_token_user_id
 
-from ..core.security import create_access_token 
+auth_router  = APIRouter()
 
-router = APIRouter()
+users_router = APIRouter(
+    dependencies=[Depends(get_token_user_id)]
+)
 
+@users_router.get('/api/users/{user_id}/info')
+def get_info(user_id: int, authenticated_user_id: int = Depends(get_token_user_id), pool = Depends(get_pool), user_service = Depends(get_user_service)):
+    if user_id != authenticated_user_id:
+        raise HTTPException(status_code=403, detail='You cannot access another users information')
 
-@router.get('/api/users/{user_id}/info')
-def get_info(user_id, pool = Depends(get_pool), user_service = Depends(get_user_service)):
     try:
         with pool.connection() as conn:
             user_info = user_service.get_info(conn , user_id)
@@ -26,15 +33,12 @@ class CreateUser(BaseModel):
     email: EmailStr = Field(max_length=255)
     password: str 
 
-@router.post('/api/auth/register')
+@auth_router .post('/api/auth/register')
 def create_user(user: CreateUser, pool = Depends(get_pool), user_service = Depends(get_user_service)):
     try: 
         with pool.connection() as conn:
-            user_service.create_user(conn, user)
-
-         
+            user_service.create_user(conn, user)     
         return {"message": "User created."}
-
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))
 
@@ -43,14 +47,14 @@ class LoginUser(BaseModel):
     email: EmailStr = Field(max_length=255)
     password: str 
 
-@router.post('/api/auth/login')
-def login_user(login: LoginUser, pool = Depends(get_pool), user_service = Depends(get_user_service)):
+@auth_router .post('/api/auth/login')
+def login_user(response: Response, login: LoginUser, pool = Depends(get_pool), user_service = Depends(get_user_service)):
     try:
         with pool.connection() as conn:
             temp_user_info = user_service.login_auth(conn, login)
-        
         access_token = create_access_token(temp_user_info['user_id'])
-        return {'message': 'Login successful.','access_token' : access_token}
+        response.set_cookie(key='jwt_token', value=access_token, httponly=True, secure=True, samesite="lax", max_age= ACCESS_TOKEN_EXPIRE_MINUTES * 60) # Use secure HTTPS, now false 
+        return {'message': 'Login successful.'}
     except ValueError as e:
         raise HTTPException(status_code=401, detail=str(e))
     
