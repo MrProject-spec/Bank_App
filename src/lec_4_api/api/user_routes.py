@@ -48,8 +48,9 @@ def login_user(login: LoginUser, pool = Depends(get_pool), user_service = Depend
     try:
         with pool.connection() as conn:
             temp_user_info = user_service.login_auth(conn, login)
-
-        create_access_token(temp_user_info['user_id'])
-        return {'message': 'Login successful.'}
+        
+        access_token = create_access_token(temp_user_info['user_id'])
+        return {'message': 'Login successful.','access_token' : access_token}
     except ValueError as e:
         raise HTTPException(status_code=401, detail=str(e))
+    
