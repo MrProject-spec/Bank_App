@@ -1,6 +1,14 @@
 
 from psycopg.rows import dict_row
 
+import sqlalchemy as db
+
+engine = db.create_engine(
+    "postgresql://username:password@localhost:5432/company"
+)
+
+
+
 
 class UserRepository():
     def get_user_info(self, conn, user_id):
@@ -29,7 +37,7 @@ class UserRepository():
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
                 '''
-                SELECT password 
+                SELECT user_id, password 
                 FROM users
                 WHERE email = %s
                 ''',
@@ -38,4 +46,4 @@ class UserRepository():
             row = cur.fetchone()
         if row is None:
             return None
-        return row['password']
+        return row

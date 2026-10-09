@@ -3,6 +3,8 @@ from pydantic import BaseModel, Field, EmailStr
 
 from ..dependencies import get_pool, get_user_service
 
+from ..core.security import create_access_token 
+
 router = APIRouter()
 
 
@@ -45,7 +47,9 @@ class LoginUser(BaseModel):
 def login_user(login: LoginUser, pool = Depends(get_pool), user_service = Depends(get_user_service)):
     try:
         with pool.connection() as conn:
-            user_service.login_auth(conn, login)
+            temp_user_info = user_service.login_auth(conn, login)
+
+        create_access_token(temp_user_info['user_id'])
         return {'message': 'Login successful.'}
     except ValueError as e:
         raise HTTPException(status_code=401, detail=str(e))
