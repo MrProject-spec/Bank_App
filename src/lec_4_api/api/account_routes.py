@@ -28,6 +28,21 @@ def get_balance(
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
 
+@router.get('/api/account/accounts')
+def get_accounts(
+    authenticated_user_id: int=Depends(get_token_user_id),
+    pool=Depends(get_pool),
+    account_service=Depends(get_account_service)
+    ):
+
+    try:
+        with pool.connection() as conn:
+            accounts = account_service.get_accounts(conn ,authenticated_user_id)
+
+        return accounts
+
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
 
 class CreateAccount(BaseModel):
     account_name: Literal['Personal', 'Business','Savings']

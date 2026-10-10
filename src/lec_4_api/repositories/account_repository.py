@@ -7,7 +7,6 @@ class WithdrawFail(Exception):
     pass
 
 
-
 class AccountRepository():
     def get_balance_for_user(self, conn, account_id, authenticated_user_id):
         with conn.cursor(row_factory=dict_row) as cur:
@@ -21,6 +20,18 @@ class AccountRepository():
                 (account_id, authenticated_user_id)
             )
             return cur.fetchone()
+
+    def get_accounts(self, conn, authenticated_user_id):
+         with conn.cursor(row_factory=dict_row) as cur:
+              cur.execute(
+                '''
+                SELECT account_id, account_name, currency, balance
+                FROM accounts
+                WHERE user_id = %s
+                ''',
+                (authenticated_user_id,)
+              )
+              return cur.fetchall()
 
     def create_account(self, conn, account, authenticated_user_id):
         with conn.cursor() as cur:
