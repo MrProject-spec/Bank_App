@@ -5,8 +5,11 @@ CREATE TABLE users(
     user_id BIGSERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
-    password VARCHAR(100) NOT NULL,
+    password TEXT NOT NULL,
+    role VARCHAR(10) NOT NULL DEFAULT 'user',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+
+    CHECK (role IN ('user', 'admin'))
 );
 
 CREATE TABLE accounts(

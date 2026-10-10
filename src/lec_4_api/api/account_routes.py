@@ -18,7 +18,7 @@ def get_balance(
     pool=Depends(get_pool), 
     account_service=Depends(get_account_service)
     ):
-
+    
     try:
         with pool.connection() as conn:
             balance = account_service.get_balance(conn , account_id, authenticated_user_id)

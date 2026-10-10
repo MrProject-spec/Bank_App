@@ -1,10 +1,9 @@
-from fastapi import HTTPException, Request
+from fastapi import HTTPException, Request, Depends
 from datetime import datetime, timedelta, timezone
-import os
 import jwt
 from jwt.exceptions import ExpiredSignatureError, InvalidTokenError
 
-
+from ..dependencies import get_pool, get_user_service
 from ..config import load_config
 
 config = load_config()
@@ -35,9 +34,26 @@ def get_token_user_id(request: Request):
     return user_id
 
 
-
 def create_access_token(user_id: int) -> str:
     expires = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = jwt.encode({'user_id': user_id, 'exp' : expires}, SECRET_KEY, algorithm=ALGORITHM)
     return access_token
 
+
+def get_auth_role(
+    pool = Depends(get_pool),
+    user_service = Depends(get_user_service), 
+    authenticated_user_id: int = Depends(get_token_user_id)
+    ) -> str:
+    
+    try: 
+        with pool.connection() as conn:
+            return user_service.get_role(conn, authenticated_user_id)
+
+    except:
+        ...
+
+def require_admin(role: str = Depends(get_auth_role)) -> None:
+    if role != 'admin':
+        raise HTTPException(status_code=403, detail='Admin only.')
+    

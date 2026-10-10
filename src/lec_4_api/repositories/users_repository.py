@@ -7,7 +7,7 @@ class UserRepository():
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
                 '''
-                SELECT user_id, name, email
+                SELECT user_id, name, email, role
                 FROM users
                 WHERE  user_id = %s
                 ''',
@@ -39,3 +39,15 @@ class UserRepository():
         if row is None:
             return None
         return row
+
+    def get_role(self, conn, authenticated_user_id):
+        with conn.cursor(row_factory=dict_row) as cur:
+            cur.execute(
+                '''
+                SELECT role
+                FROM users
+                WHERE user_id = %s
+                ''',
+                (authenticated_user_id,)
+            )
+            return cur.fetchone()
