@@ -4,7 +4,14 @@ import os
 
 
 def create_pool(config):
-    return ConnectionPool(kwargs=config)
+    db_config = {
+        'host': config['host'],
+        'port': config['port'],
+        'dbname': config['dbname'],
+        'user': config['user'],
+        'password': config['password'],
+    }
+    return ConnectionPool(kwargs=db_config)
 
 
 def db_create():

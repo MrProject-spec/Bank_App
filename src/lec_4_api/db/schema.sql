@@ -6,7 +6,6 @@ CREATE TABLE users(
     name VARCHAR(100) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
     password VARCHAR(100) NOT NULL,
-    CHECK (CHAR_LENGTH(password) >= 8),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 

@@ -1,25 +1,17 @@
 
 from psycopg.rows import dict_row
 
-import sqlalchemy as db
-
-engine = db.create_engine(
-    "postgresql://username:password@localhost:5432/company"
-)
-
-
-
 
 class UserRepository():
-    def get_user_info(self, conn, user_id):
+    def get_user_info(self, conn, authenticated_user_id):
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
                 '''
-                SELECT *
+                SELECT user_id, name, email
                 FROM users
-                WHERE  user_id = %s 
+                WHERE  user_id = %s
                 ''',
-                (user_id,)
+                (authenticated_user_id,)
             )
             return cur.fetchone()
 

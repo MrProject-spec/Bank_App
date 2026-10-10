@@ -1,12 +1,15 @@
+from fastapi import HTTPException, Request
+from datetime import datetime, timedelta, timezone
 import os
 import jwt
 from jwt.exceptions import ExpiredSignatureError, InvalidTokenError
 
 
-from fastapi import HTTPException, Request
-from datetime import datetime, timedelta, timezone
+from ..config import load_config
 
-SECRET_KEY = os.environ["JWT_SECRET_KEY"]
+config = load_config()
+
+SECRET_KEY = config['JWT_SECRET_KEY']
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 

@@ -9,30 +9,30 @@ class WithdrawFail(Exception):
 
 
 class AccountRepository():
-    def get_balance_for_user(self, conn, account_id, owner_user_id):
+    def get_balance_for_user(self, conn, account_id, authenticated_user_id):
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
                 '''
                 SELECT balance
                 FROM accounts
                 WHERE account_id = %s
-                    AND user_id = %s 
+                    AND user_id = %s
                 ''',
-                (account_id, owner_user_id)
+                (account_id, authenticated_user_id)
             )
             return cur.fetchone()
 
-    def create_account(self, conn, account):
+    def create_account(self, conn, account, authenticated_user_id):
         with conn.cursor() as cur:
             cur.execute(
                 '''
                 INSERT INTO accounts (user_id, account_name, currency)
                 VALUES (%s, %s, %s)
                 ''',
-                (account.user_id, account.account_name, account.currency)
+                (authenticated_user_id, account.account_name, account.currency)
             )
 
-    def deposit_balance(self, conn, account_id, deposit):
+    def deposit_balance(self, conn, account_id, amount_to_deposit, authenticated_user_id):
             with conn.cursor() as cur:
                 cur.execute(
                     '''
@@ -41,13 +41,13 @@ class AccountRepository():
                     WHERE account_id =  %s
                         AND user_id = %s
                     ''',
-                    (deposit.amount_to_deposit, account_id, deposit.user_id)
+                    (amount_to_deposit, account_id, authenticated_user_id)
                 )
                 if cur.rowcount == 0:
                      raise AccountNotFound('Account not found.')
 
 
-    def withdraw_balance(self, conn, account_id, withdraw):
+    def withdraw_balance(self, conn, account_id, amount_to_withdraw, authenticated_user_id):
             with conn.cursor() as cur:
                 cur.execute(
                     '''
@@ -57,12 +57,12 @@ class AccountRepository():
                         AND user_id = %s
                         AND balance >= %s
                     ''',
-                    (withdraw.amount_to_withdraw, account_id, withdraw.user_id, withdraw.amount_to_withdraw)
+                    (amount_to_withdraw, account_id, authenticated_user_id, amount_to_withdraw)
                 )
                 if cur.rowcount == 0:
                      raise WithdrawFail('Withdraw Fail to execute.')
 
-    def transfer_from_to(self, conn, transfer):
+    def transfer_from_to(self, conn, transfer, authenticated_user_id):
          with conn.cursor() as cur: 
             cur.execute(
                 '''
@@ -86,8 +86,9 @@ class AccountRepository():
                 SET balance = balance - %s
                 WHERE account_id = %s
                     AND balance >= %s
+                    AND user_id = %s
                 ''',
-                (transfer.transfer_amount, transfer.acc_from, transfer.transfer_amount)
+                (transfer.transfer_amount, transfer.acc_from, transfer.transfer_amount, authenticated_user_id)
             )
             if cur.rowcount != 1:
                 raise ValueError("Insufficient funds.")
