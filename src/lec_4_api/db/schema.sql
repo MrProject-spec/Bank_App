@@ -1,3 +1,4 @@
+
 DROP TABLE IF EXISTS accounts;
 DROP TABLE IF EXISTS users;
 
@@ -31,8 +32,20 @@ CREATE TABLE accounts(
 
 );
 
-/*
-CREATE TABLE IF NOT EXISTS transfers(
-    
-)
-*/
+
+CREATE TABLE transactions(
+    transaction_id BIGSERIAL PRIMARY KEY,
+    from_account BIGINT REFERENCES accounts(account_id), 
+    to_account BIGINT REFERENCES accounts(account_id),
+    transaction_type VARCHAR(20) NOT NULL,
+    amount NUMERIC(19,4) NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    CHECK (amount > 0),
+    CHECK (
+        (transaction_type = 'deposit'    AND from_account IS NULL     AND to_account IS NOT NULL) OR
+        (transaction_type = 'withdrawal' AND from_account IS NOT NULL AND to_account IS NULL) OR
+        (transaction_type = 'transfer'   AND from_account IS NOT NULL AND to_account IS NOT NULL
+                                         AND from_account <> to_account)
+    )
+);

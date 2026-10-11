@@ -49,9 +49,8 @@ def get_auth_role(
     try: 
         with pool.connection() as conn:
             return user_service.get_role(conn, authenticated_user_id)
-
-    except:
-        ...
+    except ValueError as e:
+        raise HTTPException(status_code=401, detail=str(e))
 
 def require_admin(role: str = Depends(get_auth_role)) -> None:
     if role != 'admin':

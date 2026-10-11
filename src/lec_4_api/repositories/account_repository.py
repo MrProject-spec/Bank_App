@@ -56,6 +56,15 @@ class AccountRepository():
                 )
                 if cur.rowcount == 0:
                      raise AccountNotFound('Account not found.')
+                cur.execute(
+                    '''
+                    INSERT INTO transactions (from_account, to_account, transaction_type, amount)
+                    VALUES (NULL, %s, 'deposit', %s)
+                    ''',
+                    (authenticated_user_id, amount_to_deposit)
+                )
+
+
 
 
     def withdraw_balance(self, conn, account_id, amount_to_withdraw, authenticated_user_id):
@@ -72,6 +81,15 @@ class AccountRepository():
                 )
                 if cur.rowcount == 0:
                      raise WithdrawFail('Withdraw Fail to execute.')
+                cur.execute(
+                    '''
+                    INSERT INTO transactions (from_account, to_account, transaction_type, amount)
+                    VALUES (%s, NULL, 'withdrawal', %s)
+                    ''',
+                    (authenticated_user_id, amount_to_withdraw)
+                )
+
+                
 
     def transfer_from_to(self, conn, transfer, authenticated_user_id):
          with conn.cursor() as cur: 
@@ -113,3 +131,10 @@ class AccountRepository():
                 (transfer.transfer_amount, transfer.acc_to)
             )
 
+            cur.execute(
+                '''
+                INSERT INTO transactions (from_account, to_account, transaction_type, amount)
+                VALUES (%s, %s, 'transfer', %s)
+                ''',
+                (transfer.acc_from, transfer.acc_to, transfer.transfer_amount)
+            )

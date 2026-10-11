@@ -39,7 +39,7 @@ class UserServices():
 
         return temp_user_info
 
-    def get_role(self, conn, authenticated_user_id) -> str | None:
+    def get_role(self, conn, authenticated_user_id) -> str:
         row = self.user_repo.get_role(conn, authenticated_user_id)
         if row is None:
             raise ValueError('User not found.')
