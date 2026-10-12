@@ -9,7 +9,7 @@ CREATE TABLE users(
     password TEXT NOT NULL,
     role VARCHAR(10) NOT NULL DEFAULT 'user',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-
+    deleted_at TIMESTAMPTZ;
     CHECK (role IN ('user', 'admin'))
 );
 

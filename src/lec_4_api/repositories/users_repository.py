@@ -51,3 +51,17 @@ class UserRepository():
                 (authenticated_user_id,)
             )
             return cur.fetchone()
+
+    def deactivate_user(self, user_id_to_delete, conn):
+        with conn.cursor() as cur:
+            cur.execute(
+                '''
+                UPDATE users
+                SET deleted_at = NOW()
+                WHERE user_id = %s
+                    AND deleted_at IS NULL
+                RETURNING user_id
+                ''',
+            (user_id_to_delete,)
+            )
+            return cur.fetchone() is not None

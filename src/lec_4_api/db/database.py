@@ -11,7 +11,7 @@ def create_pool(config):
         'user': config['user'],
         'password': config['password'],
     }
-    return ConnectionPool(kwargs=db_config)
+    return ConnectionPool(kwargs=db_config,open=True)
 
 
 def db_create():
