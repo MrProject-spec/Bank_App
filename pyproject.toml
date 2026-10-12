@@ -17,6 +17,7 @@ dependencies = [
     "pydantic[email]>=2.13.5",
     "pyjwt>=2.15.1",
     "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
     "python-dotenv>=1.2.3",
     "requests>=2.34.2",
     "uvicorn>=0.54.0",

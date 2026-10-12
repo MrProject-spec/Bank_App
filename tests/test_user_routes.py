@@ -2,8 +2,9 @@ import pytest
 from unittest.mock import MagicMock
 from fastapi.testclient import TestClient
 
+from lec_4_api.api.user_routes import CreateUser
 from lec_4_api.main import bank_app
-from lec_4_api.dependencies import get_pool, get_user_service
+from lec_4_api.dependencies import get_pool, get_user_service, user_service
 
 @pytest.fixture
 def client():
@@ -68,3 +69,26 @@ def test_create_user(client):
     assert response.status_code == 200
     assert response.json() == {'message': 'User created.'}
     user_service.create_user.assert_called_once()
+
+
+def test_register_duplicate_email_returns_409():
+    client = TestClient(bank_app)
+    response = client.post(
+        '/api/auth/register',
+        json={
+            'name' : 'Miiimi',
+            'email': 'john@example.com',
+            'password': '123456789',
+        },
+    )
+
+    assert response.status_code == 409
+    assert response.json()['detail'] == 'Email already registered.'
+
+
+def test_duplicate_email_in_service_layer_value_error():
+    user = CreateUser(name='Miiimi', email='john@example.com', password='123456789')
+    pool = get_pool()
+    with pytest.raises(ValueError, match='Email already registered'):
+        with pool.connection() as conn:
+            user_service.create_user(conn, user) 
