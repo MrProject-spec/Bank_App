@@ -10,6 +10,7 @@ class UserRepository():
                 SELECT user_id, name, email, role
                 FROM users
                 WHERE  user_id = %s
+                    AND deleted_at IS NULL
                 ''',
                 (authenticated_user_id,)
             )
@@ -32,6 +33,7 @@ class UserRepository():
                 SELECT user_id, password 
                 FROM users
                 WHERE email = %s
+                    AND deleted_at IS NULL
                 ''',
                 (email,)
             )        
@@ -47,6 +49,7 @@ class UserRepository():
                 SELECT role
                 FROM users
                 WHERE user_id = %s
+                    AND deleted_at IS NULL
                 ''',
                 (authenticated_user_id,)
             )

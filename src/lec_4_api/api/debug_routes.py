@@ -23,18 +23,18 @@ def get_tables(info = 'users', pool = Depends(get_pool)):
             )
             return cur.fetchall()
 
-@router.delete('/api/user/delete',status_code=204, dependencies=[Depends(require_admin)])
-def delete_user(
-    user_id_to_delete : int,
+@router.delete('/api/user/deactivate',status_code=204, dependencies=[Depends(require_admin)])
+def deactivate_user(
+    user_id_to_deactivate : int,
     admin_id: int = Depends(get_token_user_id),
     pool = Depends(get_pool),    
     user_service = Depends(get_user_service)
     ):
-    if user_id_to_delete == admin_id:
-        raise HTTPException(status_code=400, detail='You cannot delete yourself.')
+    if user_id_to_deactivate == admin_id:
+        raise HTTPException(status_code=400, detail='You cannot deactivate yourself.')
     try:
         with pool.connection() as conn:
-            user_service.delete_user(user_id_to_delete, conn)            
+            user_service.deactivate_user(user_id_to_deactivate, conn)            
     except ValueError as e:
             raise HTTPException(status_code=404, detail=str(e))
 

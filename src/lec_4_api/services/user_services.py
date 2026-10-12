@@ -45,7 +45,7 @@ class UserServices():
             raise ValueError('User not found.')
         return row['role']
 
-    def delete_user(self, user_id_to_delete, conn):
-        deactivated = self.user_repo.deactivate_user(user_id_to_delete, conn)
+    def deactivate_user(self, user_id_to_deactivate, conn):
+        deactivated = self.user_repo.deactivate_user(user_id_to_deactivate, conn)
         if not deactivated:
-            raise ValueError('User to delete not found.')
+            raise ValueError('User to deactivate not found.')
