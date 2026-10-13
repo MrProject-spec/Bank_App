@@ -56,14 +56,11 @@ def create_account(
     pool=Depends(get_pool), 
     account_service=Depends(get_account_service)
     ):
-    try: 
-        with pool.connection() as conn:
-            account_service.create_account(conn, account, authenticated_user_id)
+    with pool.connection() as conn:
+        account_service.create_account(conn, account, authenticated_user_id)
         
-        return {'message': 'Account created.'}
+    return {'message': 'Account created.'}
 
-    except ValueError as e:
-        raise HTTPException(status_code=409, detail=str(e))
 
 
 @router.post('/api/accounts/deposit')

@@ -56,3 +56,27 @@ def test_account_get_accounts_return_404(client):
     assert response.status_code == 404
     assert response.json()['detail'] == 'Accounts not found.'
     account_service.get_accounts.assert_called_once()
+
+
+def test_account_create_return_200(client):
+    test_client, account_service = client
+    response = test_client.post('/api/accounts/create', 
+                           json={
+                                'account_name' : 'Business',
+                                'currency': 'EUR',
+                           }
+                           )
+    assert response.status_code == 200
+    assert response.json()== {'message': 'Account created.'}
+    account_service.create_account.assert_called_once()
+
+
+
+
+def test_account_deposit_return_200(client):
+    test_client, account_service = client
+    response = test_client.post('/api/accounts/deposit', params={'account_id': 1}, json={'amount_to_deposit' : 100})
+
+    assert response.status_code == 200
+    assert response.json() == {'message': 'Deposit successful'}
+    account_service.deposit_balance.assert_called_once()
