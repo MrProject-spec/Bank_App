@@ -64,9 +64,6 @@ class AccountRepository():
                     (authenticated_user_id, amount_to_deposit)
                 )
 
-
-
-
     def withdraw_balance(self, conn, account_id, amount_to_withdraw, authenticated_user_id):
             with conn.cursor() as cur:
                 cur.execute(
@@ -88,8 +85,6 @@ class AccountRepository():
                     ''',
                     (authenticated_user_id, amount_to_withdraw)
                 )
-
-                
 
     def transfer_from_to(self, conn, transfer, authenticated_user_id):
          with conn.cursor() as cur: 

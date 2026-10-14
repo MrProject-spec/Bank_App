@@ -132,7 +132,6 @@ def test_account_withdraw_fail(client):
     assert response.json()['detail'] == ('Withdraw Fail to execute.')
     account_service.withdraw_balance.assert_called_once()
 
-
 def test_account_transfer_return_200(client):
     test_client, account_service = client
     response = test_client.post('/api/accounts/transfer', 
@@ -145,7 +144,6 @@ def test_account_transfer_return_200(client):
     assert response.status_code == 200
     assert response.json()== {'message' : 'Transfer successful.'}
     account_service.transfer_from_to.assert_called_once()
-
 
 def test_account_transfer_value_error(client):
     test_client, account_service = client
@@ -160,3 +158,4 @@ def test_account_transfer_value_error(client):
     assert response.status_code == 400
     assert response.json()['detail']== ('Cannot transfer to the same account.')
     account_service.transfer_from_to.assert_called_once()
+
