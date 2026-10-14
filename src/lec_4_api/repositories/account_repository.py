@@ -90,7 +90,7 @@ class AccountRepository():
          with conn.cursor() as cur: 
             cur.execute(
                 '''
-                SELECT account_id, user_id, balance
+                SELECT account_id, user_id, balance, currency
                 FROM accounts
                 WHERE account_id IN (%s, %s)
                 ORDER BY account_id
@@ -102,8 +102,11 @@ class AccountRepository():
             accounts = cur.fetchall()
 
             if len(accounts) != 2:
-                raise ValueError("One or both accounts do not exist.")
-
+                raise ValueError('One or both accounts do not exist.')
+            
+            if accounts[0][3] != accounts[1][3]:
+                raise ValueError('Cannot transfer between different currencies.')
+            
             cur.execute(
                 '''
                 UPDATE accounts
