@@ -46,3 +46,21 @@ def test_delete_user_valid(client):
     test_client, pool, cur, user_service = client
     r = test_client.delete('/api/user/deactivate',params={"user_id_to_deactivate": 2})
     assert r.status_code == 204
+
+
+def test_delete_yourself_error(client):
+    test_client, pool, cur, user_service = client
+    r = test_client.delete('/api/user/deactivate',params={"user_id_to_deactivate": 1})
+
+    assert r.status_code == 400
+    assert r.json()['detail'] == ('You cannot deactivate yourself.' )
+
+
+def test_delete_value_error(client):
+    test_client, pool, cur, user_service = client
+    user_service.deactivate_user.side_effect = ValueError('User to deactivate not found.')
+
+    r = test_client.delete('/api/user/deactivate',params={"user_id_to_deactivate": 2})
+
+    assert r.status_code == 404
+    assert r.json()['detail'] == ('User to deactivate not found.')

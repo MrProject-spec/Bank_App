@@ -17,7 +17,7 @@ def get_token_user_id(request: Request):
     requested_token = request.cookies.get('jwt_token')
 
     if not requested_token:
-        raise HTTPException(status_code=401, detail='Authentication required')
+        raise HTTPException(status_code=401, detail='Authentication required.')
     
     try:
         token_load = jwt.decode(requested_token, SECRET_KEY, algorithms=[ALGORITHM])
@@ -33,12 +33,10 @@ def get_token_user_id(request: Request):
     
     return user_id
 
-
 def create_access_token(user_id: int) -> str:
     expires = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = jwt.encode({'user_id': user_id, 'exp' : expires}, SECRET_KEY, algorithm=ALGORITHM)
     return access_token
-
 
 def get_auth_role(
     pool = Depends(get_pool),
