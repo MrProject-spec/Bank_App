@@ -22,7 +22,9 @@ def client():
     finally:
         bank_app.dependency_overrides.clear()
 
-
+"""
+UNIT TESTS
+"""
 def test_account_balance_return_200(client):
     test_client, account_service = client
     account_service.get_balance.return_value = 150.75
@@ -159,3 +161,6 @@ def test_account_transfer_value_error(client):
     assert response.json()['detail']== ('Cannot transfer to the same account.')
     account_service.transfer_from_to.assert_called_once()
 
+"""
+INTEGRATION TESTS
+"""

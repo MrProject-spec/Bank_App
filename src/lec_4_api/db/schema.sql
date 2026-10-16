@@ -1,4 +1,4 @@
-
+DROP TABLE IF EXISTS transactions;
 DROP TABLE IF EXISTS accounts;
 DROP TABLE IF EXISTS users;
 
@@ -8,8 +8,8 @@ CREATE TABLE users(
     email VARCHAR(255) NOT NULL UNIQUE,
     password TEXT NOT NULL,
     role VARCHAR(10) NOT NULL DEFAULT 'user',
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    deleted_at TIMESTAMPTZ;
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    deleted_at TIMESTAMPTZ,
     CHECK (role IN ('user', 'admin'))
 );
 

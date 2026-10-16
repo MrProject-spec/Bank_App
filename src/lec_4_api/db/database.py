@@ -1,7 +1,11 @@
 from psycopg_pool import ConnectionPool
+from pathlib import Path
 import subprocess
 import os
 
+DB_DIR = Path(__file__).parent  
+TEST_DB = 'bank_api_test'
+REAL_DB = 'bank_api'
 
 def create_pool(config):
     db_config = {
@@ -13,31 +17,30 @@ def create_pool(config):
     }
     return ConnectionPool(kwargs=db_config,open=True)
 
+def _run_sql_file(dbname: str, filename: str) -> None:
+    password = os.getenv('DB_PASSWORD')
+    if not password:
+        raise RuntimeError('DB_PASSWORD is not set (check your .env or environment).')
+    env = os.environ.copy()
+    env['PGPASSWORD'] = password
+    subprocess.run(
+        [
+            'psql',
+            '-U', 'postgres',
+            '-d', dbname,
+            '-v', 'ON_ERROR_STOP=1',
+            '-f', str(DB_DIR / filename),
+        ],
+        env=env,
+        check=True,
+    )
+
+def db_create_test():
+    _run_sql_file(TEST_DB, 'schema.sql')
 
 def db_create():
-    env = os.environ.copy()
-    env['PGPASSWORD'] = os.getenv('DB_PASSWORD')
-    subprocess.run(
-        [
-            'psql',
-            '-U', 'postgres',
-            '-d', 'bank_api',
-            '-f', r'D:\vscode\python\Lec_4_API\src\lec_4_api\db\schema.sql',
-        ],
-        env=env,
-        check=True,
-    )
+    _run_sql_file(REAL_DB, 'schema.sql')
+
 def db_set_test():
-    env = os.environ.copy()
-    env['PGPASSWORD'] = os.getenv('DB_PASSWORD')
-    subprocess.run(
-        [
-            'psql',
-            '-U', 'postgres',
-            '-d', 'bank_api',
-            '-f', r'D:\vscode\python\Lec_4_API\src\lec_4_api\db\seed.sql',
-        ],
-        env=env,
-        check=True,
-    )
+    _run_sql_file(TEST_DB, 'seed.sql')
 

@@ -64,7 +64,6 @@ def test_get_role_value_error():
 
     assert e.value.status_code == 401       
 
-
 def test_require_admin_role(role = 'user'):
     with pytest.raises(HTTPException) as e:
         require_admin(role)

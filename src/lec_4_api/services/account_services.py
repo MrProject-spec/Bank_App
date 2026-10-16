@@ -7,7 +7,7 @@ class AccountServices():
         row = self.account_repo.get_balance_for_user(conn, account_id, authenticated_user_id)
 
         if row is None:
-            raise ValueError("Account not found.")
+            raise ValueError('Account not found.')
 
         return row['balance']
 
