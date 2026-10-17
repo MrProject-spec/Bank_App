@@ -1,7 +1,9 @@
 import pytest
 from unittest.mock import MagicMock
 from fastapi.testclient import TestClient
+from psycopg_pool import ConnectionPool
 
+from lec_4_api.config import load_config
 from lec_4_api.main import bank_app
 from lec_4_api.dependencies import get_pool, get_account_service
 from lec_4_api.core.security import get_token_user_id
@@ -164,3 +166,6 @@ def test_account_transfer_value_error(client):
 """
 INTEGRATION TESTS
 """
+
+def test_integ_get_balance():
+    ...

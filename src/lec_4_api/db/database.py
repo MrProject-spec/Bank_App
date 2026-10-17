@@ -20,7 +20,7 @@ def create_pool(config):
 def _run_sql_file(dbname: str, filename: str) -> None:
     password = os.getenv('DB_PASSWORD')
     if not password:
-        raise RuntimeError('DB_PASSWORD is not set (check your .env or environment).')
+        raise RuntimeError('DB_PASSWORD is not set.')
     env = os.environ.copy()
     env['PGPASSWORD'] = password
     subprocess.run(

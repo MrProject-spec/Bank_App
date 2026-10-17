@@ -9,8 +9,6 @@ from .services.user_services import UserServices
 from .services.account_services import AccountServices
 
 
-
-
 config = load_config()
 pool = create_pool(config)
 def get_pool():
