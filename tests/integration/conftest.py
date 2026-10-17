@@ -1,0 +1,47 @@
+import os
+from pathlib import Path
+
+os.environ["DB_NAME"] = "bank_api_test"
+os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-for-pytest-only-1234567890")
+
+import pytest
+
+from fastapi.testclient import TestClient
+import lec_4_api
+from lec_4_api.main import bank_app
+from lec_4_api.dependencies import pool
+
+SCHEMA = Path(lec_4_api.__file__).parent / 'db' / 'schema.sql'
+
+@pytest.fixture(scope='session', autouse=True) #this will automaticaly run
+def only_test_database():
+    with pool.connection() as conn:
+        name = conn.execute('SELECT current_database()').fetchone()[0]
+    assert name.endswith('_test'), f'Refusing to run tests against {name}'
+
+@pytest.fixture(scope='session', autouse=True)
+def create_schema(only_test_database):
+    with pool.connection() as conn:
+        conn.execute(SCHEMA.read_text())   
+
+@pytest.fixture(autouse=True)
+def clean_tables(create_schema):
+    with pool.connection() as conn:
+        conn.execute('TRUNCATE users, accounts, transactions RESTART IDENTITY CASCADE')
+
+@pytest.fixture
+def make_client():
+    def _make(email='alice@test.com', password='password123', account_name='Personal', currency='EUR'):
+        client = TestClient(bank_app, base_url='https://testserver')
+
+        r = client.post('/api/auth/register', json={'name': 'AliceTest', 'email': email, 'password': password})
+        assert r.status_code == 200, r.text
+
+        r = client.post('/api/auth/login',json={'email': email, 'password': password})
+        assert r.status_code == 200, r.text
+        
+        r = client.post('/api/accounts/create',json={'account_name' : account_name, 'currency' : currency})
+        assert r.status_code == 200, r.text
+        return client
+    return _make
+

@@ -1,9 +1,8 @@
 import pytest
 from unittest.mock import MagicMock
 from fastapi.testclient import TestClient
-from psycopg_pool import ConnectionPool
 
-from lec_4_api.config import load_config
+
 from lec_4_api.main import bank_app
 from lec_4_api.dependencies import get_pool, get_account_service
 from lec_4_api.core.security import get_token_user_id
@@ -24,9 +23,6 @@ def client():
     finally:
         bank_app.dependency_overrides.clear()
 
-"""
-UNIT TESTS
-"""
 def test_account_balance_return_200(client):
     test_client, account_service = client
     account_service.get_balance.return_value = 150.75
@@ -47,6 +43,7 @@ def test_account_balance_return_404(client):
 
 def test_account_get_accounts_return_200(client):
     test_client, account_service = client
+    account_service.get_accounts.return_value = [{'account_id': 1, 'account_name': 'Personal', 'currency': 'EUR', 'balance': '10.00'}]
     response = test_client.get('/api/account/accounts')
     assert response.status_code == 200
     account_service.get_accounts.assert_called_once()
@@ -162,10 +159,3 @@ def test_account_transfer_value_error(client):
     assert response.status_code == 400
     assert response.json()['detail']== ('Cannot transfer to the same account.')
     account_service.transfer_from_to.assert_called_once()
-
-"""
-INTEGRATION TESTS
-"""
-
-def test_integ_get_balance():
-    ...
