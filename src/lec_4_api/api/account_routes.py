@@ -57,8 +57,7 @@ def create_account(
     account_service=Depends(get_account_service)
     ):
     with pool.connection() as conn:
-        account_service.create_account(conn, account, authenticated_user_id)
-        
+        account_service.create_account(conn, account.account_name, account.currency, authenticated_user_id)
     return {'message': 'Account created.'}
 
 

@@ -15,12 +15,12 @@ class UserServices():
 
         return row
 
-    def create_user(self, conn , user):
+    def create_user(self, conn , user_name, user_email, user_password):
 
-        hashed_password = ph.hash(user.password) 
+        hashed_password = ph.hash(user_password) 
         
         try:
-            self.user_repo.create_user(conn, hashed_password, user)
+            self.user_repo.create_user(conn, hashed_password, user_name, user_email)
         except UniqueViolation:
             raise ValueError('Email already registered.')
         

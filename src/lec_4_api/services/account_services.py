@@ -17,8 +17,8 @@ class AccountServices():
             raise ValueError("Accounts not found.")
         return row
 
-    def create_account(self, conn , account, authenticated_user_id):
-        self.account_repo.create_account(conn, account, authenticated_user_id)
+    def create_account(self, conn , account_account_name, account_currency, authenticated_user_id):
+        self.account_repo.create_account(conn, account_account_name, account_currency, authenticated_user_id)
 
     def deposit_balance(self, conn, account_id, amount_to_deposit, authenticated_user_id):
         if amount_to_deposit <= 0:

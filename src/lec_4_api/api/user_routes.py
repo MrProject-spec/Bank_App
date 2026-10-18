@@ -40,7 +40,7 @@ def create_user(
 
     try: 
         with pool.connection() as conn:
-            user_service.create_user(conn, user)     
+            user_service.create_user(conn, user.name, user.email, user.password)     
         return {'message': 'User created.'}
     except ValueError as e:
         raise HTTPException(status_code=409, detail=str(e))

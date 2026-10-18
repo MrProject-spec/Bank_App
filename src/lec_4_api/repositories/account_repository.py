@@ -33,14 +33,14 @@ class AccountRepository():
               )
               return cur.fetchall()
 
-    def create_account(self, conn, account, authenticated_user_id):
+    def create_account(self, conn, account_account_name, account_currency, authenticated_user_id):
         with conn.cursor() as cur:
             cur.execute(
                 '''
                 INSERT INTO accounts (user_id, account_name, currency)
                 VALUES (%s, %s, %s)
                 ''',
-                (authenticated_user_id, account.account_name, account.currency)
+                (authenticated_user_id, account_account_name, account_currency)
             )
 
     def deposit_balance(self, conn, account_id, amount_to_deposit, authenticated_user_id):

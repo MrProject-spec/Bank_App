@@ -16,14 +16,14 @@ class UserRepository():
             )
             return cur.fetchone()
 
-    def create_user(self, conn, hashed_password, user):
+    def create_user(self, conn, hashed_password, user_name, user_email):
         with conn.cursor() as cur:
             cur.execute(
                 '''
                 INSERT INTO users (name, email, password)
                 VALUES (%s, %s, %s)
                 ''',
-                (user.name, user.email, hashed_password)
+                (user_name, user_email, hashed_password)
             )
 
     def get_login(self, conn, email):
