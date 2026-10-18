@@ -30,7 +30,7 @@ class AccountServices():
             raise ValueError('Withdraw amount must be greater than zero')
         self.account_repo.withdraw_balance(conn, account_id, amount_to_withdraw, authenticated_user_id)
 
-    def transfer_from_to(self, conn, transfer, authenticated_user_id):
+    def transfer_from_to(self, conn, transfer_amount, transfer_acc_from, transfer_acc_to, authenticated_user_id):
         if transfer.acc_from == transfer.acc_to:
             raise ValueError('Cannot transfer to the same account.')
         if transfer.transfer_amount <= 0:

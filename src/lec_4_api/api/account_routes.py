@@ -119,10 +119,9 @@ def transfer_amount(
 
     try:
         with pool.connection() as conn:
-            account_service.transfer_from_to(conn, transfer, authenticated_user_id)
+            account_service.transfer_from_to(conn, transfer.transfer_amount, transfer.acc_from, transfer.acc_to, authenticated_user_id)
         return {'message' : 'Transfer successful.'}
 
     except ValueError as e:
             raise HTTPException(status_code=400, detail=str(e))
         
-

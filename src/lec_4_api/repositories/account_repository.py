@@ -86,7 +86,7 @@ class AccountRepository():
                     (authenticated_user_id, amount_to_withdraw)
                 )
 
-    def transfer_from_to(self, conn, transfer, authenticated_user_id):
+    def transfer_from_to(self, conn, transfer_amount, transfer_acc_from, transfer_acc_to, authenticated_user_id):
          with conn.cursor() as cur: 
             cur.execute(
                 '''
@@ -96,13 +96,13 @@ class AccountRepository():
                 ORDER BY account_id
                 FOR UPDATE
                 ''',
-                (transfer.acc_from, transfer.acc_to)
+                (transfer_acc_from, transfer_acc_to)
             )
 
             accounts = cur.fetchall()
 
             if len(accounts) != 2:
-                raise ValueError('One or both accounts do not exist.')
+                raise AccountNotFound('One or both accounts do not exist.')
             
             if accounts[0][3] != accounts[1][3]:
                 raise ValueError('Cannot transfer between different currencies.')
@@ -115,10 +115,10 @@ class AccountRepository():
                     AND balance >= %s
                     AND user_id = %s
                 ''',
-                (transfer.transfer_amount, transfer.acc_from, transfer.transfer_amount, authenticated_user_id)
+                (transfer_amount, transfer_acc_from, transfer_amount, authenticated_user_id)
             )
             if cur.rowcount != 1:
-                raise ValueError("Insufficient funds.")
+                raise ValueError('Insufficient funds.')
 
             cur.execute(
                 '''
@@ -126,7 +126,7 @@ class AccountRepository():
                 SET balance = balance + %s
                 WHERE account_id = %s
                 ''',
-                (transfer.transfer_amount, transfer.acc_to)
+                (transfer_amount, transfer_acc_to)
             )
 
             cur.execute(
@@ -134,5 +134,5 @@ class AccountRepository():
                 INSERT INTO transactions (from_account, to_account, transaction_type, amount)
                 VALUES (%s, %s, 'transfer', %s)
                 ''',
-                (transfer.acc_from, transfer.acc_to, transfer.transfer_amount)
+                (transfer_acc_from, transfer_acc_to, transfer_amount)
             )
