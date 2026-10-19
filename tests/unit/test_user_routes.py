@@ -82,3 +82,9 @@ def test_user_info_user_not_found(client):
     assert response.status_code == 404
     assert response.json()['detail'] == 'User not found.'
     user_service.get_info.assert_called_once()
+
+
+def test_user_logout(client):
+    test_client, user_service = client
+    response = test_client.post('/api/auth/logout')
+    assert response.status_code == 200

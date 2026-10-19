@@ -27,13 +27,13 @@ class UserServices():
         except CheckViolation:
             raise ValueError('Password does not meet the requirements.')
 
-    def login_auth(self, conn, login):
-        temp_user_info = self.user_repo.get_login(conn, login.email)
+    def login_auth(self, conn, login_email, login_password):
+        temp_user_info = self.user_repo.get_login(conn, login_email)
 
         if temp_user_info is None:
             raise ValueError('Invalid email or password.')
         try:
-            ph.verify(temp_user_info['password'], login.password)
+            ph.verify(temp_user_info['password'], login_password)
         except:
             raise ValueError('Invalid email or password.')
 

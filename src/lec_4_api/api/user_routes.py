@@ -60,10 +60,16 @@ def login_user(
 
     try:
         with pool.connection() as conn:
-            temp_user_info = user_service.login_auth(conn, login)
+            temp_user_info = user_service.login_auth(conn, login.email, login.password)
         access_token = create_access_token(temp_user_info['user_id'])
         response.set_cookie(key='jwt_token', value=access_token, httponly=True, secure=True, samesite="lax", max_age= ACCESS_TOKEN_EXPIRE_MINUTES * 60) # Use secure HTTPS, now false 
         return {'message': 'Login successful.'}
     except ValueError as e:
         raise HTTPException(status_code=401, detail=str(e))
-    
+
+
+@router.post('/api/auth/logout')
+def logout_user(response: Response):
+    response.delete_cookie(key='jwt_token', httponly=True, secure=True, samesite="lax")
+    return {'message': 'Logout successful.'}
+
