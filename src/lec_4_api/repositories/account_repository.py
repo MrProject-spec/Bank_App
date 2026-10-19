@@ -43,7 +43,7 @@ class AccountRepository():
                 (authenticated_user_id, account_account_name, account_currency)
             )
 
-    def deposit_balance(self, conn, account_id, amount_to_deposit, authenticated_user_id):
+    def deposit_balance(self, conn, account_id, amount_to_deposit, authenticated_user_id) -> None:
             with conn.cursor() as cur:
                 cur.execute(
                     '''
@@ -61,10 +61,10 @@ class AccountRepository():
                     INSERT INTO transactions (from_account, to_account, transaction_type, amount)
                     VALUES (NULL, %s, 'deposit', %s)
                     ''',
-                    (authenticated_user_id, amount_to_deposit)
+                    (account_id, amount_to_deposit)
                 )
 
-    def withdraw_balance(self, conn, account_id, amount_to_withdraw, authenticated_user_id):
+    def withdraw_balance(self, conn, account_id, amount_to_withdraw, authenticated_user_id) -> None:
             with conn.cursor() as cur:
                 cur.execute(
                     '''
@@ -83,10 +83,10 @@ class AccountRepository():
                     INSERT INTO transactions (from_account, to_account, transaction_type, amount)
                     VALUES (%s, NULL, 'withdrawal', %s)
                     ''',
-                    (authenticated_user_id, amount_to_withdraw)
+                    (account_id, amount_to_withdraw)
                 )
 
-    def transfer_from_to(self, conn, transfer_amount, transfer_acc_from, transfer_acc_to, authenticated_user_id):
+    def transfer_from_to(self, conn, transfer_amount, transfer_acc_from, transfer_acc_to, authenticated_user_id) -> None:
          with conn.cursor() as cur: 
             cur.execute(
                 '''

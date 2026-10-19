@@ -3,7 +3,7 @@ from psycopg.rows import dict_row
 
 
 class UserRepository():
-    def get_user_info(self, conn, authenticated_user_id):
+    def get_user_info(self, conn, authenticated_user_id) -> dict:
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
                 '''
@@ -16,7 +16,7 @@ class UserRepository():
             )
             return cur.fetchone()
 
-    def create_user(self, conn, hashed_password, user_name, user_email):
+    def create_user(self, conn, hashed_password, user_name, user_email) -> None:
         with conn.cursor() as cur:
             cur.execute(
                 '''
@@ -26,7 +26,7 @@ class UserRepository():
                 (user_name, user_email, hashed_password)
             )
 
-    def get_login(self, conn, email):
+    def get_login(self, conn, email) -> dict:
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
                 '''
@@ -42,7 +42,7 @@ class UserRepository():
             return None
         return row
 
-    def get_role(self, conn, authenticated_user_id):
+    def get_role(self, conn, authenticated_user_id) -> dict:
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
                 '''
@@ -55,7 +55,7 @@ class UserRepository():
             )
             return cur.fetchone()
 
-    def deactivate_user(self, user_id_to_delete, conn):
+    def deactivate_user(self, user_id_to_delete, conn) -> bool:
         with conn.cursor() as cur:
             cur.execute(
                 '''
