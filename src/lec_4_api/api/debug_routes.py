@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Depends, Body
-from ..dependencies import get_pool, get_user_service
 
-from ..core.security import require_admin, get_token_user_id
+from lec_4_api.dependencies import get_pool, get_user_service
+from lec_4_api.core.security import require_admin, get_token_user_id
 
 router = APIRouter()
 

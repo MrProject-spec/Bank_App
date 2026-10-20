@@ -1,13 +1,11 @@
-from fastapi import APIRouter, HTTPException, Depends, Body
-from ..repositories.account_repository import AccountNotFound, WithdrawFail
-from ..core.security import get_token_user_id
-
-
-
 from decimal import Decimal
 from typing import Literal
 from pydantic import BaseModel, Field
-from ..dependencies import get_pool, get_account_service
+from fastapi import APIRouter, HTTPException, Depends, Body
+
+from lec_4_api.repositories.account_repository import AccountNotFound, WithdrawFail
+from lec_4_api.core.security import get_token_user_id
+from lec_4_api.dependencies import get_pool, get_account_service
 
 router = APIRouter()
 

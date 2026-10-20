@@ -1,11 +1,12 @@
-from fastapi import APIRouter, HTTPException, Depends, Response
+from fastapi import APIRouter, HTTPException, Depends, Response, Request
 from pydantic import BaseModel, Field, EmailStr
 
+from lec_4_api.core.security import create_access_token, get_token_user_id
+from lec_4_api.core.security import ACCESS_TOKEN_EXPIRE_MINUTES
 
-from ..core.security import create_access_token, get_token_user_id
-from ..core.security import ACCESS_TOKEN_EXPIRE_MINUTES
+from lec_4_api.dependencies import get_pool, get_user_service
 
-from ..dependencies import get_pool, get_user_service
+from lec_4_api.api.limiter import limiter
 
 router  = APIRouter()
 
@@ -51,7 +52,9 @@ class LoginUser(BaseModel):
     password: str = Field(min_length=8)
 
 @router.post('/api/auth/login')
+@limiter.limit('5/minute')
 def login_user(
+    request: Request,
     response: Response, 
     login: LoginUser, 
     pool = Depends(get_pool), 

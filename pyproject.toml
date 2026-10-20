@@ -20,11 +20,12 @@ dependencies = [
     "pytest-cov>=7.1.0",
     "python-dotenv>=1.2.3",
     "requests>=2.34.2",
+    "slowapi>=0.1.10",
     "uvicorn>=0.54.0",
 ]
 
 [project.scripts]
-
+main = "lec_4_api.main:main"
 [build-system]
 requires = ["uv_build>=0.12.17,<0.13.0"]
 build-backend = "uv_build"

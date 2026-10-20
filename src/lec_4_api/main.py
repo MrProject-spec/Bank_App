@@ -1,10 +1,16 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
+import uvicorn
 
-from .db.database import db_create, db_create_test, db_set_test
-from .api.account_routes import router as account_router
-from .api.user_routes import router as user_router
-from .api.debug_routes import router as debug_router
+from lec_4_api.db.database import db_create, db_create_test, db_set_test
+from lec_4_api.api.account_routes import router as account_router
+from lec_4_api.api.user_routes import router as user_router
+from lec_4_api.api.debug_routes import router as debug_router
+from lec_4_api.api.limiter import setup_limiter
+
+# i dont want to write sxsdklad before run
+def main():
+    uvicorn.run("lec_4_api.main:bank_app", reload=True)
 
 # When testing, have both db create and db set
 @asynccontextmanager
@@ -19,14 +25,17 @@ async def my_startup(bank_app: FastAPI):
     print('Application is shutting down.')
 
 
+
 bank_app = FastAPI(lifespan=my_startup)
+
+setup_limiter(bank_app)
+
 bank_app.include_router(account_router)
 bank_app.include_router(user_router)
 bank_app.include_router(debug_router)
 
-
-
-
+if __name__ == "__main__":
+    main()
 
 
 
