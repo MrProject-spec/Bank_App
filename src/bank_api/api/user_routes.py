@@ -1,12 +1,12 @@
 from fastapi import APIRouter, HTTPException, Depends, Response, Request
 from pydantic import BaseModel, Field, EmailStr
 
-from lec_4_api.core.security import create_access_token, get_token_user_id
-from lec_4_api.core.security import ACCESS_TOKEN_EXPIRE_MINUTES
+from bank_api.core.security import create_access_token, get_token_user_id
+from bank_api.core.security import ACCESS_TOKEN_EXPIRE_MINUTES
 
-from lec_4_api.dependencies import get_pool, get_user_service
+from bank_api.dependencies import get_pool, get_user_service
 
-from lec_4_api.api.limiter import limiter
+from bank_api.api.limiter import limiter
 
 router  = APIRouter()
 

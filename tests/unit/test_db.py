@@ -1,7 +1,7 @@
 import subprocess
 import pytest
 from unittest.mock import MagicMock
-from lec_4_api.db import database
+from bank_api.db import database
 import os
 
 

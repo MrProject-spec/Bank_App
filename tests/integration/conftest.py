@@ -8,12 +8,12 @@ import pytest
 
 from fastapi.testclient import TestClient
 
-import lec_4_api
-from lec_4_api.main import bank_app
-from lec_4_api.dependencies import pool
+import bank_api
+from bank_api.main import bank_app
+from bank_api.dependencies import pool
 
 
-SCHEMA = Path(lec_4_api.__file__).parent / 'db' / 'schema.sql'
+SCHEMA = Path(bank_api.__file__).parent / 'db' / 'schema.sql'
 
 @pytest.fixture(scope='session', autouse=True) #this will automaticaly run
 def only_test_database():

@@ -1,9 +1,9 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from lec_4_api.main import bank_app
-from lec_4_api.api.user_routes import CreateUser
-from lec_4_api.dependencies import get_pool,user_service
+from bank_api.main import bank_app
+from bank_api.api.user_routes import CreateUser
+from bank_api.dependencies import get_pool,user_service
 
 def set_balance(client, amount_to_deposit):
     response = client.post('/api/accounts/deposit', params={'account_id': get_account_id(client)}, json={'amount_to_deposit' : amount_to_deposit})

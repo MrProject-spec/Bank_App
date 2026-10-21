@@ -2,7 +2,7 @@ import pytest
 from decimal import Decimal
 from unittest.mock import MagicMock
 
-from lec_4_api.services.account_services import AccountServices
+from bank_api.services.account_services import AccountServices
 
 def test_get_balance_return_row():
     account_repo = MagicMock()

@@ -3,11 +3,11 @@ from typing import Literal
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, HTTPException, Depends, Body, Request
 
-from lec_4_api.repositories.account_repository import AccountNotFound, WithdrawFail
-from lec_4_api.core.security import get_token_user_id
-from lec_4_api.dependencies import get_pool, get_account_service
+from bank_api.repositories.account_repository import AccountNotFound, WithdrawFail
+from bank_api.core.security import get_token_user_id
+from bank_api.dependencies import get_pool, get_account_service
 
-from lec_4_api.api.limiter import limiter
+from bank_api.api.limiter import limiter
 
 router = APIRouter()
 

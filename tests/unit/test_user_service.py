@@ -1,7 +1,7 @@
 import pytest  
 from unittest.mock import MagicMock, patch
 from argon2 import PasswordHasher
-from lec_4_api.services.user_services import UserServices, CheckViolation
+from bank_api.services.user_services import UserServices, CheckViolation
 
 
 def test_get_info_valid():

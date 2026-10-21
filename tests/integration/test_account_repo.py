@@ -1,9 +1,9 @@
 import pytest
 from decimal import Decimal
 
-from lec_4_api.dependencies import get_pool 
-from lec_4_api.repositories.account_repository import AccountRepository, AccountNotFound, WithdrawFail
-from lec_4_api.repositories.users_repository import UserRepository
+from bank_api.dependencies import get_pool 
+from bank_api.repositories.account_repository import AccountRepository, AccountNotFound, WithdrawFail
+from bank_api.repositories.users_repository import UserRepository
 
 user_repo = UserRepository()
 account_repo = AccountRepository()

@@ -1,5 +1,5 @@
 [project]
-name = "lec-4-api"
+name = "bank_api"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -25,7 +25,10 @@ dependencies = [
 ]
 
 [project.scripts]
-main = "lec_4_api.main:main"
+main = "bank_api.main:main"
 [build-system]
 requires = ["uv_build>=0.12.17,<0.13.0"]
 build-backend = "uv_build"
+[tool.uv.build-backend]
+module-name = "bank_api"
+module-root = "src"

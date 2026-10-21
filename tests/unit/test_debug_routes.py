@@ -3,9 +3,9 @@ from unittest.mock import MagicMock
 from fastapi.testclient import TestClient 
 
 
-from lec_4_api.dependencies import get_pool, get_user_service
-from lec_4_api.core.security import require_admin, get_token_user_id
-from lec_4_api.main import bank_app
+from bank_api.dependencies import get_pool, get_user_service
+from bank_api.core.security import require_admin, get_token_user_id
+from bank_api.main import bank_app
 
 @pytest.fixture
 def client():

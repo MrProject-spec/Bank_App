@@ -6,7 +6,7 @@ import jwt
 from datetime import datetime, timezone, timedelta
 from types import SimpleNamespace
 
-from lec_4_api.core.security import get_token_user_id, create_access_token, SECRET_KEY, ALGORITHM, get_auth_role, require_admin
+from bank_api.core.security import get_token_user_id, create_access_token, SECRET_KEY, ALGORITHM, get_auth_role, require_admin
 
 
 

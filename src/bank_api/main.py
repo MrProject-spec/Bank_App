@@ -2,15 +2,15 @@ from fastapi import FastAPI
 from contextlib import asynccontextmanager
 import uvicorn
 
-from lec_4_api.db.database import db_create, db_create_test, db_set_test
-from lec_4_api.api.account_routes import router as account_router
-from lec_4_api.api.user_routes import router as user_router
-from lec_4_api.api.debug_routes import router as debug_router
-from lec_4_api.api.limiter import setup_limiter
+from bank_api.db.database import db_create, db_create_test, db_set_test
+from bank_api.api.account_routes import router as account_router
+from bank_api.api.user_routes import router as user_router
+from bank_api.api.debug_routes import router as debug_router
+from bank_api.api.limiter import setup_limiter
 
 # i dont want to write sxsdklad before run
 def main():
-    uvicorn.run("lec_4_api.main:bank_app", reload=True)
+    uvicorn.run("bank_api.main:bank_app", reload=True)
 
 # When testing, have both db create and db set
 @asynccontextmanager
