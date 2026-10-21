@@ -1,16 +1,20 @@
 from decimal import Decimal
 from typing import Literal
 from pydantic import BaseModel, Field
-from fastapi import APIRouter, HTTPException, Depends, Body
+from fastapi import APIRouter, HTTPException, Depends, Body, Request
 
 from lec_4_api.repositories.account_repository import AccountNotFound, WithdrawFail
 from lec_4_api.core.security import get_token_user_id
 from lec_4_api.dependencies import get_pool, get_account_service
 
+from lec_4_api.api.limiter import limiter
+
 router = APIRouter()
 
 @router.get('/api/account/balance')
+@limiter.limit('10/minute')
 def get_balance(
+    request: Request,
     account_id: int,
     authenticated_user_id: int=Depends(get_token_user_id),
     pool=Depends(get_pool), 
@@ -27,7 +31,9 @@ def get_balance(
         raise HTTPException(status_code=404, detail=str(e))
 
 @router.get('/api/account/accounts')
+@limiter.limit('10/minute')
 def get_accounts(
+    request: Request,
     authenticated_user_id: int=Depends(get_token_user_id),
     pool=Depends(get_pool),
     account_service=Depends(get_account_service)
@@ -48,7 +54,9 @@ class CreateAccount(BaseModel):
 
 
 @router.post('/api/accounts/create')
+@limiter.limit('5/minute')
 def create_account(
+    request: Request,
     account: CreateAccount, 
     authenticated_user_id: int = Depends(get_token_user_id), 
     pool=Depends(get_pool), 
@@ -61,7 +69,9 @@ def create_account(
 
 
 @router.post('/api/accounts/deposit')
+@limiter.limit('10/minute')
 def deposit_balance(
+    request: Request,
     account_id: int, 
     amount_to_deposit: Decimal = Body(gt=0, max_digits=19, decimal_places=4, embed=True), 
     authenticated_user_id: int = Depends(get_token_user_id), 
@@ -82,7 +92,9 @@ def deposit_balance(
 
 
 @router.post('/api/accounts/withdraw')
+@limiter.limit('10/minute')
 def withdraw_balance(
+    request: Request,
     account_id: int, 
     amount_to_withdraw: Decimal = Body(gt=0, max_digits=19, decimal_places=4, embed=True), 
     authenticated_user_id: int = Depends(get_token_user_id), 
@@ -108,7 +120,9 @@ class TransferAmount(BaseModel):
     transfer_amount: Decimal = Field(gt=0, max_digits=19, decimal_places=4)
 
 @router.post('/api/accounts/transfer')
+@limiter.limit('10/minute')
 def transfer_amount(
+    request: Request,
     transfer: TransferAmount,
     authenticated_user_id: int=Depends(get_token_user_id), 
     pool=Depends(get_pool), 

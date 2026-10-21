@@ -11,7 +11,9 @@ from lec_4_api.api.limiter import limiter
 router  = APIRouter()
 
 @router.get('/api/users/me')
+@limiter.limit('10/minute')
 def get_info(
+    request: Request,
     authenticated_user_id: int = Depends(get_token_user_id), 
     pool = Depends(get_pool), 
     user_service = Depends(get_user_service)
@@ -33,7 +35,9 @@ class CreateUser(BaseModel):
     password: str = Field(min_length=8)
 
 @router.post('/api/auth/register')
+@limiter.limit('5/minute')
 def create_user(
+    request: Request,
     user: CreateUser, 
     pool = Depends(get_pool), 
     user_service = Depends(get_user_service)
@@ -52,7 +56,7 @@ class LoginUser(BaseModel):
     password: str = Field(min_length=8)
 
 @router.post('/api/auth/login')
-@limiter.limit('5/minute')
+@limiter.limit('3/minute')
 def login_user(
     request: Request,
     response: Response, 
@@ -72,7 +76,8 @@ def login_user(
 
 
 @router.post('/api/auth/logout')
-def logout_user(response: Response):
+@limiter.limit('10/minute')
+def logout_user(request: Request, response: Response):
     response.delete_cookie(key='jwt_token', httponly=True, secure=True, samesite="lax")
     return {'message': 'Logout successful.'}
 

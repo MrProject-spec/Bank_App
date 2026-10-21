@@ -7,9 +7,11 @@ os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-for-pytest-only-1234567
 import pytest
 
 from fastapi.testclient import TestClient
+
 import lec_4_api
 from lec_4_api.main import bank_app
 from lec_4_api.dependencies import pool
+
 
 SCHEMA = Path(lec_4_api.__file__).parent / 'db' / 'schema.sql'
 
@@ -23,6 +25,12 @@ def only_test_database():
 def create_schema(only_test_database):
     with pool.connection() as conn:
         conn.execute(SCHEMA.read_text())   
+
+@pytest.fixture(autouse=True)
+def reset_limiter():
+    bank_app.state.limiter.reset()
+    yield
+    bank_app.state.limiter.reset()
 
 @pytest.fixture(autouse=True)
 def clean_tables(create_schema):
