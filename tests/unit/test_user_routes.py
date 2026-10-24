@@ -24,30 +24,30 @@ def client():
 
 def test_login_user(client):
     test_client, user_service = client
-    user_service.login_auth.return_value = {'user_id': 1}
+    user_service.login_auth.return_value = {"user_id": 1}
 
     response = test_client.post(
-            '/api/auth/login',
+            "/api/auth/login",
             json={
-                'email': 'test@example.com',
-                'password': 'password123',
+                "email": "test@example.com",
+                "password": "password123",
             },
         )
 
     assert response.status_code == 200
-    assert response.json() == {'message': 'Login successful.'}
-    assert 'jwt_token' in response.headers['set-cookie']
+    assert response.json() == {"message": "Login successful."}
+    assert "jwt_token" in response.headers["set-cookie"]
     user_service.login_auth.assert_called_once()
 
 def test_login_user_return_401(client):
     test_client, user_service = client
-    user_service.login_auth.side_effect = ValueError('Invalid email or password.')
+    user_service.login_auth.side_effect = ValueError("Invalid email or password.")
 
     response = test_client.post(
-        '/api/auth/login',
+        "/api/auth/login",
         json={
-            'email': 'test@example.com',
-            'password': 'password123',
+            "email": "test@example.com",
+            "password": "password123",
         },
     )
     assert response.status_code == 401
@@ -57,34 +57,34 @@ def test_create_user(client):
     test_client, user_service = client
 
     response = test_client.post(
-            '/api/auth/register',
+            "/api/auth/register",
             json={
-                'name' : 'Miiimi',
-                'email': 'tester@example.com',
-                'password': '123456789',
+                "name" : "Miiimi",
+                "email": "tester@example.com",
+                "password": "123456789",
             },
         )
 
     assert response.status_code == 200
-    assert response.json() == {'message': 'User created.'}
+    assert response.json() == {"message": "User created."}
     user_service.create_user.assert_called_once()
 
 def test_user_info_return_200(client):
     test_client, user_service = client
-    response = test_client.get('/api/users/me')
+    response = test_client.get("/api/users/me")
     assert response.status_code == 200
     user_service.get_info.assert_called_once()
 
 def test_user_info_user_not_found(client):
     test_client, user_service = client
-    user_service.get_info.side_effect = ValueError('User not found.')
-    response = test_client.get('/api/users/me')
+    user_service.get_info.side_effect = ValueError("User not found.")
+    response = test_client.get("/api/users/me")
     assert response.status_code == 404
-    assert response.json()['detail'] == 'User not found.'
+    assert response.json()["detail"] == "User not found."
     user_service.get_info.assert_called_once()
 
 
 def test_user_logout(client):
     test_client, user_service = client
-    response = test_client.post('/api/auth/logout')
+    response = test_client.post("/api/auth/logout")
     assert response.status_code == 200

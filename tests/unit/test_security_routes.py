@@ -12,60 +12,60 @@ from bank_api.core.security import get_token_user_id, create_access_token, SECRE
 
 def test_get_token_user_id_valid():
     token = create_access_token(1)
-    request = SimpleNamespace(cookies={'jwt_token': token})
+    request = SimpleNamespace(cookies={"jwt_token": token})
     result = get_token_user_id(request) 
     assert result == 1
 
 def test_auth_required():
-    request = SimpleNamespace(cookies={'jwt_token': None})
+    request = SimpleNamespace(cookies={"jwt_token": None})
     with pytest.raises(HTTPException) as e:
         get_token_user_id(request)
     assert e.value.status_code == 401
-    assert e.value.detail == ('Authentication required.')
+    assert e.value.detail == ("Authentication required.")
 
 def test_token_expired():
     expires = datetime.now(timezone.utc) - timedelta(minutes=1)
-    expired_token = jwt.encode({'user_id': 1, 'exp' : expires}, SECRET_KEY, algorithm=ALGORITHM)
-    request = SimpleNamespace(cookies={'jwt_token': expired_token})
+    expired_token = jwt.encode({"user_id": 1, "exp" : expires}, SECRET_KEY, algorithm=ALGORITHM)
+    request = SimpleNamespace(cookies={"jwt_token": expired_token})
     with pytest.raises(HTTPException) as e:
         get_token_user_id(request)
     assert e.value.status_code == 401
-    assert e.value.detail == ('Expired token.')   
+    assert e.value.detail == ("Expired token.")   
 
 def test_token_invalid():
-    request = SimpleNamespace(cookies={'jwt_token': '123'})
+    request = SimpleNamespace(cookies={"jwt_token": "123"})
     with pytest.raises(HTTPException) as e:
             get_token_user_id(request)
     assert e.value.status_code == 401
-    assert e.value.detail == ('Invalid token.')   
+    assert e.value.detail == ("Invalid token.")   
 
 def test_token_without_user_id_returns_401():
     token = create_access_token(None)
-    request = SimpleNamespace(cookies={'jwt_token': token})
+    request = SimpleNamespace(cookies={"jwt_token": token})
 
     with pytest.raises(HTTPException) as e:
             get_token_user_id(request)
     assert e.value.status_code == 401
-    assert e.value.detail == ('Invalid token.')   
+    assert e.value.detail == ("Invalid token.")   
 
 def test_get_role_returns_role():
     user_service = MagicMock()
-    user_service.get_role.return_value = 'admin'
+    user_service.get_role.return_value = "admin"
     role = get_auth_role(authenticated_user_id=7, pool=MagicMock(), user_service=user_service)
 
-    assert role == 'admin'
+    assert role == "admin"
     assert user_service.get_role.call_args.args[1] == 7 
 
 def test_get_role_value_error():
     user_service = MagicMock()
-    user_service.get_role.side_effect = ValueError('User not found.')
+    user_service.get_role.side_effect = ValueError("User not found.")
     with pytest.raises(HTTPException) as e:
         get_auth_role(authenticated_user_id=7, pool=MagicMock(), user_service=user_service)
 
     assert e.value.status_code == 401       
 
-def test_require_admin_role(role = 'user'):
+def test_require_admin_role(role = "user"):
     with pytest.raises(HTTPException) as e:
         require_admin(role)
     assert e.value.status_code == 403   
-    assert e.value.detail == 'Admin only.' 
+    assert e.value.detail == "Admin only." 

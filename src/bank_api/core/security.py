@@ -8,34 +8,34 @@ from ..config import load_config
 
 config = load_config()
 
-SECRET_KEY = config['JWT_SECRET_KEY']
+SECRET_KEY = config["JWT_SECRET_KEY"]
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
 
 def get_token_user_id(request: Request):
-    requested_token = request.cookies.get('jwt_token')
+    requested_token = request.cookies.get("jwt_token")
 
     if not requested_token:
-        raise HTTPException(status_code=401, detail='Authentication required.')
+        raise HTTPException(status_code=401, detail="Authentication required.")
     
     try:
         token_load = jwt.decode(requested_token, SECRET_KEY, algorithms=[ALGORITHM])
         
     except ExpiredSignatureError:
-        raise HTTPException(status_code=401, detail='Expired token.')
+        raise HTTPException(status_code=401, detail="Expired token.")
     
     except InvalidTokenError:
-        raise HTTPException(status_code=401, detail='Invalid token.')
+        raise HTTPException(status_code=401, detail="Invalid token.")
     user_id = token_load.get("user_id")
     if user_id is None:
-        raise HTTPException(status_code=401, detail='Invalid token.')
+        raise HTTPException(status_code=401, detail="Invalid token.")
     
     return user_id
 
 def create_access_token(user_id: int) -> str:
     expires = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    access_token = jwt.encode({'user_id': user_id, 'exp' : expires}, SECRET_KEY, algorithm=ALGORITHM)
+    access_token = jwt.encode({"user_id": user_id, "exp" : expires}, SECRET_KEY, algorithm=ALGORITHM)
     return access_token
 
 def get_auth_role(
@@ -51,6 +51,6 @@ def get_auth_role(
         raise HTTPException(status_code=401, detail=str(e))
 
 def require_admin(role: str = Depends(get_auth_role)) -> None:
-    if role != 'admin':
-        raise HTTPException(status_code=403, detail='Admin only.')
+    if role != "admin":
+        raise HTTPException(status_code=403, detail="Admin only.")
     

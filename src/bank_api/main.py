@@ -24,7 +24,7 @@ async def my_startup(bank_app: FastAPI):
     yield 
     # SHUTDOWN
     pool.close()
-    print('Application is shutting down.')
+    print("Application is shutting down.")
 
 
 

@@ -6,12 +6,12 @@ class UserRepository():
     def get_user_info(self, conn, authenticated_user_id) -> dict:
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
-                '''
+                """
                 SELECT user_id, name, email, role
                 FROM users
                 WHERE  user_id = %s
                     AND deleted_at IS NULL
-                ''',
+                """,
                 (authenticated_user_id,)
             )
             return cur.fetchone()
@@ -19,22 +19,22 @@ class UserRepository():
     def create_user(self, conn, hashed_password, user_name, user_email) -> None:
         with conn.cursor() as cur:
             cur.execute(
-                '''
+                """
                 INSERT INTO users (name, email, password)
                 VALUES (%s, %s, %s)
-                ''',
+                """,
                 (user_name, user_email, hashed_password)
             )
 
     def get_login(self, conn, email) -> dict:
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
-                '''
+                """
                 SELECT user_id, password 
                 FROM users
                 WHERE email = %s
                     AND deleted_at IS NULL
-                ''',
+                """,
                 (email,)
             )        
             row = cur.fetchone()
@@ -45,12 +45,12 @@ class UserRepository():
     def get_role(self, conn, authenticated_user_id) -> dict:
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
-                '''
+                """
                 SELECT role
                 FROM users
                 WHERE user_id = %s
                     AND deleted_at IS NULL
-                ''',
+                """,
                 (authenticated_user_id,)
             )
             return cur.fetchone()
@@ -58,13 +58,13 @@ class UserRepository():
     def deactivate_user(self, user_id_to_delete, conn) -> bool:
         with conn.cursor() as cur:
             cur.execute(
-                '''
+                """
                 UPDATE users
                 SET deleted_at = NOW()
                 WHERE user_id = %s
                     AND deleted_at IS NULL
                 RETURNING user_id
-                ''',
+                """,
             (user_id_to_delete,)
             )
             return cur.fetchone() is not None

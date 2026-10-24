@@ -7,9 +7,9 @@ class AccountServices():
         row = self.account_repo.get_balance_for_user(conn, account_id, authenticated_user_id)
 
         if row is None:
-            raise ValueError('Account not found.')
+            raise ValueError("Account not found.")
 
-        return row['balance']
+        return row["balance"]
 
     def get_accounts(self, conn, authenticated_user_id):
         row = self.account_repo.get_accounts(conn, authenticated_user_id)
@@ -22,19 +22,19 @@ class AccountServices():
 
     def deposit_balance(self, conn, account_id, amount_to_deposit, authenticated_user_id):
         if amount_to_deposit <= 0:
-            raise ValueError('Deposit amount must be greater than zero')
+            raise ValueError("Deposit amount must be greater than zero")
         self.account_repo.deposit_balance(conn, account_id, amount_to_deposit, authenticated_user_id)
 
     def withdraw_balance(self, conn, account_id, amount_to_withdraw, authenticated_user_id):
         if amount_to_withdraw <= 0:
-            raise ValueError('Withdraw amount must be greater than zero')
+            raise ValueError("Withdraw amount must be greater than zero")
         self.account_repo.withdraw_balance(conn, account_id, amount_to_withdraw, authenticated_user_id)
 
     def transfer_from_to(self, conn, transfer_amount, transfer_acc_from, transfer_acc_to, authenticated_user_id):
         if transfer_acc_from == transfer_acc_to:
-            raise ValueError('Cannot transfer to the same account.')
+            raise ValueError("Cannot transfer to the same account.")
         if transfer_amount <= 0:
-            raise ValueError('Transfer amount must be greater than zero.')
+            raise ValueError("Transfer amount must be greater than zero.")
         self.account_repo.transfer_from_to(conn, transfer_amount, transfer_acc_from, transfer_acc_to, authenticated_user_id)
 
 
