@@ -7,6 +7,7 @@ from bank_api.api.account_routes import router as account_router
 from bank_api.api.user_routes import router as user_router
 from bank_api.api.debug_routes import router as debug_router
 from bank_api.api.limiter import setup_limiter
+from bank_api.dependencies import pool
 
 # i dont want to write sxsdklad before run
 def main():
@@ -22,6 +23,7 @@ async def my_startup(bank_app: FastAPI):
     
     yield 
     # SHUTDOWN
+    pool.close()
     print('Application is shutting down.')
 
 
