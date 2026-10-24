@@ -16,6 +16,7 @@ dependencies = [
     "pydantic[email]>=2.13.5",
     "pyjwt>=2.15.1",
     "python-dotenv>=1.2.3",
+    "redis>=8.1.0",
     "slowapi>=0.1.10",
     "uvicorn>=0.54.0",
 ]
