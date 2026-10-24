@@ -4,11 +4,11 @@ from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 
-redis_host = os.getenv("REDIS_HOST")
-redis_port = os.getenv("REDIS_PORT")
-redis_url = f"redis://{redis_host}:{redis_port}/0"
+from ..dependencies import redis_config
 
-limiter = Limiter(key_func=get_remote_address, storage_uri=redis_url)
+
+
+limiter = Limiter(key_func=get_remote_address, storage_uri=redis_config["redis_url"])
 
 def setup_limiter(bank_app: FastAPI) -> None:
     bank_app.state.limiter = limiter

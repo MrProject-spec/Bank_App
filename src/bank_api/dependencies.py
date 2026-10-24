@@ -1,6 +1,7 @@
-from .db.database import create_pool
-from .config import load_config
+from redis import Redis
 
+from .db.database import create_pool
+from .config import load_config, load_redis_config
 
 from .repositories.users_repository import UserRepository
 from .repositories.account_repository import AccountRepository
@@ -25,3 +26,14 @@ account_service = AccountServices(account_repo)
 def get_account_service():
     return account_service
 
+redis_config = load_redis_config()
+redis_client = Redis(
+    host = redis_config["redis_host"],
+    port = redis_config["redis_port"],
+    db = 0,
+    socket_connect_timeout = 2,
+    socket_timeout = 2,
+    )
+
+def get_redis():
+    return redis_client
