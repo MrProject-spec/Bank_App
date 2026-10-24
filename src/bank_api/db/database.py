@@ -23,7 +23,7 @@ def _run_sql_file(dbname: str, filename: str) -> None:
         raise RuntimeError("DB_PASSWORD is not set.")
     env = os.environ.copy()
     env["PGPASSWORD"] = password
-    subprocess.run(
+    subprocess.run( 
         [
             "psql",
             "-U", "postgres",
