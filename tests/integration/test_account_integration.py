@@ -5,14 +5,7 @@ from bank_api.main import bank_app
 from bank_api.api.user_routes import CreateUser
 from bank_api.dependencies import get_pool,user_service
 
-def set_balance(client, amount_to_deposit):
-    response = client.post("/api/accounts/deposit", params={"account_id": get_account_id(client)}, json={"amount_to_deposit" : amount_to_deposit})
-    assert response.status_code == 200, response.text
-
-def get_account_id(client) -> int:
-    response = client.get("/api/account/accounts")
-    assert response.status_code == 200, response.text
-    return response.json()[0]["account_id"]
+from tests.integration.helpers import set_balance, get_account_id
 
 def test_integrated_account_balance(make_client):
     alice = make_client(email="alice@test.com", password="password123")
