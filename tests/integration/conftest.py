@@ -48,6 +48,7 @@ def make_client():
         assert r.status_code == 200, r.text
         
         r = client.post("/api/accounts/create",json={"account_name" : account_name, "currency" : currency})
+        bank_app.state.limiter.reset()
         assert r.status_code == 200, r.text
         return client
     return _make

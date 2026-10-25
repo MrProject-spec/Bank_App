@@ -50,3 +50,5 @@ def test_duplicate_email_in_service_layer_value_error(make_client):
     with pytest.raises(ValueError, match="Email already registered"):
         with pool.connection() as conn:
             user_service.create_user(conn, user.name, user.email, user.password) 
+
+

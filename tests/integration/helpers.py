@@ -1,4 +1,5 @@
 
+from bank_api.main import bank_app
 from bank_api.repositories.users_repository import UserRepository
 from bank_api.repositories.account_repository import AccountRepository, AccountNotFound, WithdrawFail
 
@@ -13,10 +14,12 @@ def get_account_repo():
 
 def set_balance(client, amount_to_deposit):
     response = client.post("/api/accounts/deposit", params={"account_id": get_account_id(client)}, json={"amount_to_deposit" : amount_to_deposit})
+    bank_app.state.limiter.reset()
     assert response.status_code == 200, response.text
 
 def get_account_id(client) -> int:
     response = client.get("/api/account/accounts")
+    bank_app.state.limiter.reset()
     assert response.status_code == 200, response.text
     return response.json()[0]["account_id"]
 
