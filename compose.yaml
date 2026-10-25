@@ -1,3 +1,14 @@
+x-app-environment: &app-environment
+  DB_HOST: db
+  DB_PORT: 5432
+  DB_NAME: ${DB_NAME} 
+  DB_USER: ${DB_USER} 
+  DB_PASSWORD: ${DB_PASSWORD}
+  JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+  REDIS_HOST: redis
+  REDIS_PORT: 6379
+
+
 services:
   server:
     build:
@@ -6,14 +17,8 @@ services:
     ports:
       - "8000:8000"
     environment:
-      DB_HOST: db
-      DB_PORT: 5432
-      DB_NAME: ${DB_NAME} 
-      DB_USER: ${DB_USER} 
-      DB_PASSWORD: ${DB_PASSWORD}
-      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
+      <<: *app-environment
+
     depends_on:
       redis:
         condition: service_started
@@ -37,6 +42,23 @@ services:
   redis:
     image: redis:8
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 10
 
+  tests:
+    build:
+      context: .
+      target: builder
+    command: /venv/bin/python -m pytest -x -vv
+    environment:
+      <<: *app-environment
+    depends_on:
+      redis:
+        condition: service_healthy
+      db:
+        condition: service_healthy
 volumes:
   db-data:

@@ -1,11 +1,13 @@
 import psycopg
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Request
 from redis import Redis
 from redis.exceptions import RedisError
 
 from bank_api.dependencies import get_pool, get_user_service
 from bank_api.core.security import require_admin, get_token_user_id
 from ..dependencies import get_redis
+
+from bank_api.api.limiter import limiter
 
 router = APIRouter()
 
@@ -59,7 +61,8 @@ def status_db(pool = Depends(get_pool)):
         )
 
 @router.get("/health")
-def health_check(pool = Depends(get_pool), redis_client: Redis = Depends(get_redis)):
+@limiter.limit("5/minute")
+def health_check(request: Request, pool = Depends(get_pool), redis_client: Redis = Depends(get_redis)):
     checks = {}
 
     # PSQL check
