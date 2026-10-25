@@ -42,6 +42,17 @@ class UserRepository():
             return None
         return row
 
+    def update_login(self, conn, user_id, hashed_password) -> None:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE users
+                SET password = %s
+                WHERE user_id = %s 
+                """,
+                (hashed_password, user_id)
+            )
+
     def get_role(self, conn, authenticated_user_id) -> dict:
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(

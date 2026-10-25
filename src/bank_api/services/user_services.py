@@ -37,6 +37,10 @@ class UserServices():
         except:
             raise ValueError("Invalid email or password.")
 
+        if ph.check_needs_rehash(temp_user_info["password"]):
+            new_hashed_password = ph.hash(login_password)
+            self.user_repo.update_login(conn,  temp_user_info["user_id"], new_hashed_password)
+    
         return temp_user_info
 
     def get_role(self, conn, authenticated_user_id) -> str:
