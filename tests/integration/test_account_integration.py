@@ -8,19 +8,19 @@ from bank_api.dependencies import get_pool,user_service
 from tests.integration.helpers import set_balance, get_account_id
 
 def test_integrated_account_balance(make_client):
-    alice = make_client(email="alice@test.com", password="password123")
-    set_balance(alice, 100)
-    response = alice.get("/api/account/balance", params={"account_id": get_account_id(alice)})
+    test_user = make_client(email="test_user@test.com", password="password123")
+    set_balance(test_user, 100)
+    response = test_user.get("/api/account/balance", params={"account_id": get_account_id(test_user)})
     assert response.status_code == 200, response.text
     assert response.json() == {"balance" : 100}
 
 def test_login_user_without_mock(make_client):
-    make_client(email="alice@test.com", password="password123")     
+    make_client(email="test_user@test.com", password="password123")     
     client = TestClient(bank_app)
     response = client.post(
             "/api/auth/login",
             json={
-                "email": "alice@test.com",
+                "email": "test_user@test.com",
                 "password": "password123",
             },
         )
@@ -29,13 +29,13 @@ def test_login_user_without_mock(make_client):
     assert "jwt_token" in response.headers.get("set-cookie", "")
 
 def test_register_duplicate_email_returns_409(make_client):
-    make_client(email="alice@test.com", password="password123")     
+    make_client(email="test_user@test.com", password="password123")     
     client = TestClient(bank_app)
     response = client.post(
         "/api/auth/register",
         json={
             "name" : "Miiimi",
-            "email": "alice@test.com",
+            "email": "test_user@test.com",
             "password": "123456789",
         },
     )
