@@ -2,7 +2,7 @@ import pytest
 from decimal import Decimal
 
 from bank_api.dependencies import get_pool 
-from tests.integration.helpers import make_account, make_user, get_user_repo
+from integration.helpers import make_account, make_user, get_user_repo
 
 user_repo = get_user_repo()
 

@@ -1,11 +1,14 @@
 import pytest
+import os
 from fastapi.testclient import TestClient
+
+os.environ["REDIS_URL"] = "memory://"
 
 from bank_api.main import bank_app
 from bank_api.api.user_routes import CreateUser
 from bank_api.dependencies import get_pool,user_service
 
-from tests.integration.helpers import set_balance, get_account_id
+from integration.helpers import set_balance, get_account_id
 
 def test_integrated_account_balance(make_client):
     test_user = make_client(email="test_user@test.com", password="password123")

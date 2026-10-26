@@ -17,7 +17,7 @@ def load_config():
 def load_redis_config():
     redis_host = os.getenv("REDIS_HOST", "localhost")
     redis_port = os.getenv("REDIS_PORT", "6379")
-    redis_url = f"redis://{redis_host}:{redis_port}/0"
+    redis_url = os.getenv("REDIS_URL" ,f"redis://{redis_host}:{redis_port}/0")
     return {
         "redis_host": redis_host,
         "redis_port": redis_port,

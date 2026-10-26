@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
 
+os.environ["REDIS_URL"] = "memory://"
 os.environ["DB_NAME"] = "bank_api_test"
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-for-pytest-only-1234567890")
 

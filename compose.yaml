@@ -1,3 +1,5 @@
+name: bank_app
+
 x-app-environment: &app-environment
   DB_HOST: db
   DB_PORT: 5432
@@ -21,7 +23,7 @@ services:
 
     depends_on:
       redis:
-        condition: service_started
+        condition: service_healthy
       db:
         condition: service_healthy
 

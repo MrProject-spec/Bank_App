@@ -1,4 +1,7 @@
 import pytest
+import os
+
+os.environ["REDIS_URL"] = "memory://"
 from bank_api.main import bank_app
 
 @pytest.fixture(autouse=True)
