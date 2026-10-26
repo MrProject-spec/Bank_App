@@ -37,6 +37,14 @@ def test_login_invalid_email():
     with pytest.raises(ValueError, match="Invalid email or password."):
         user_service.login_auth(conn, "Jx@test.com", "ads2aw13")
 
+def test_login_new_hash():
+    user_repo = MagicMock()
+    conn = MagicMock()
+    user_service = UserServices(user_repo)
+    user_repo.get_login.return_value = {"user_id": 1,"email": "Jx@test.com", "password": "old_hash"}
+    with (patch.object(PasswordHasher, "verify"),patch.object(PasswordHasher,"check_needs_rehash",return_value=True),patch.object(PasswordHasher,"hash",return_value="new_hash") as mock_hash):
+        result = user_service.login_auth(conn, "Jx@test.com", "ads2aw13")
+    assert result == user_repo.get_login.return_value
 
 def test_login_invalid_verify():
     user_repo = MagicMock()
@@ -80,3 +88,4 @@ def test_deact_value_error():
     user_repo.deactivate_user.return_value = None
     with pytest.raises(ValueError, match="User to deactivate not found."):
         user_service.deactivate_user(1, conn)
+

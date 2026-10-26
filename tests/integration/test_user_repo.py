@@ -37,5 +37,9 @@ def test_deactivate_user_valid():
         r = user_repo.deactivate_user(user_id, conn)
     assert r == True
 
-
-    
+def test_update_login():
+    pool = get_pool()
+    with pool.connection() as conn:
+            user_id = make_user(conn, "placeholder-hash", "filler", "filler@test.com" ) 
+            r = user_repo.update_login(conn, user_id, "placeholder-hash")  
+    assert r == None
