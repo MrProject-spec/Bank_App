@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from bank_api.main import bank_app
 from bank_api.dependencies import get_pool, get_account_service
 from bank_api.core.security import get_token_user_id
-from bank_api.api.error_handler import AccountNotFound, InsufficientFunds, InvalidAmount
+from bank_api.api.error_handler import AccountNotFound, InsufficientFunds, InvalidAmount, InvalidTransfere
 
 @pytest.fixture
 def client():
@@ -35,7 +35,7 @@ def test_account_balance_return_200(client):
 
 def test_account_balance_return_404(client):
     test_client, account_service = client
-    account_service.get_balance.side_effect = ValueError("Account not found.")
+    account_service.get_balance.side_effect = AccountNotFound("Account not found.")
     response = test_client.get("/api/account/balance", params={"account_id": 1})
     assert response.status_code == 404
     assert response.json()["detail"] == "Account not found."
@@ -50,7 +50,7 @@ def test_account_get_accounts_return_200(client):
 
 def test_account_get_accounts_return_404(client):
     test_client, account_service = client
-    account_service.get_accounts.side_effect = ValueError("Accounts not found.")
+    account_service.get_accounts.side_effect = AccountNotFound("Accounts not found.")
     response = test_client.get("/api/account/accounts")
     assert response.status_code == 404
     assert response.json()["detail"] == "Accounts not found."
@@ -76,9 +76,9 @@ def test_account_deposit_return_200(client):
     assert response.json() == {"message": "Deposit successful"}
     account_service.deposit_balance.assert_called_once()
 
-def test_account_deposit_value_erro(client):
+def test_account_deposit_value_error(client):
     test_client, account_service = client
-    account_service.deposit_balance.side_effect =  ValueError("Deposit amount must be greater than zero")
+    account_service.deposit_balance.side_effect =  InvalidAmount("Deposit amount must be greater than zero")
     response = test_client.post("/api/accounts/deposit", params={"account_id": 1}, json={"amount_to_deposit" : 100})
 
     assert response.status_code == 400
@@ -145,7 +145,7 @@ def test_account_transfer_return_200(client):
 
 def test_account_transfer_value_error(client):
     test_client, account_service = client
-    account_service.transfer_from_to.side_effect =  ValueError("Cannot transfer to the same account.")
+    account_service.transfer_from_to.side_effect =  InvalidTransfere("Cannot transfer to the same account.")
     response = test_client.post("/api/accounts/transfer", 
                            json={
                                 "acc_from" : "1",

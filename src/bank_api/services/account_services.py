@@ -1,4 +1,4 @@
-from bank_api.api.error_handler import InsufficientFunds, AccountNotFound, InvalidAmount
+from bank_api.api.error_handler import AccountNotFound, InvalidAmount, InvalidTransfere
 
 
 class AccountServices():
@@ -7,16 +7,14 @@ class AccountServices():
 
     def get_balance(self, conn , account_id, authenticated_user_id):
         row = self.account_repo.get_balance_for_user(conn, account_id, authenticated_user_id)
-
         if row is None:
-            raise ValueError("Account not found.")
-
+            raise AccountNotFound("Account not found.")
         return row["balance"]
 
     def get_accounts(self, conn, authenticated_user_id):
         row = self.account_repo.get_accounts(conn, authenticated_user_id)
         if row is None:
-            raise ValueError("Accounts not found.")
+            raise AccountNotFound("Accounts not found.")
         return row
 
     def create_account(self, conn , account_account_name, account_currency, authenticated_user_id):
@@ -24,7 +22,7 @@ class AccountServices():
 
     def deposit_balance(self, conn, account_id, amount_to_deposit, authenticated_user_id):
         if amount_to_deposit <= 0:
-            raise ValueError("Deposit amount must be greater than zero")
+            raise InvalidAmount("Deposit amount must be greater than zero")
         self.account_repo.deposit_balance(conn, account_id, amount_to_deposit, authenticated_user_id)
 
     def withdraw_balance(self, conn, account_id, amount_to_withdraw, authenticated_user_id):
@@ -35,9 +33,9 @@ class AccountServices():
 
     def transfer_from_to(self, conn, transfer_amount, transfer_acc_from, transfer_acc_to, authenticated_user_id):
         if transfer_acc_from == transfer_acc_to:
-            raise ValueError("Cannot transfer to the same account.")
+            raise InvalidTransfere("Cannot transfer to the same account.")
         if transfer_amount <= 0:
-            raise ValueError("Transfer amount must be greater than zero.")
+            raise InvalidAmount("Transfer amount must be greater than zero.")
         self.account_repo.transfer_from_to(conn, transfer_amount, transfer_acc_from, transfer_acc_to, authenticated_user_id)
 
 

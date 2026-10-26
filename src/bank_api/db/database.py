@@ -17,22 +17,3 @@ def create_pool(config):
     }
     return ConnectionPool(kwargs=db_config,open=True)
 
-def _run_sql_file(dbname: str, filename: str) -> None:
-    password = os.getenv("DB_PASSWORD")
-    if not password:
-        raise RuntimeError("DB_PASSWORD is not set.")
-    env = os.environ.copy()
-    env["PGPASSWORD"] = password
-    subprocess.run( 
-        [
-            "psql",
-            "-U", "postgres",
-            "-d", dbname,
-            "-v", "ON_ERROR_STOP=1",
-            "-f", str(DB_DIR / filename),
-        ],
-        env=env,
-        check=True,
-    )
-
-

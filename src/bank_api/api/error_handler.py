@@ -18,3 +18,6 @@ class UserNotFound(BankError):
 
 class InvalidAmount(BankError):
     status_code = 400
+
+class InvalidTransfere(BankError):
+    status_code = 400

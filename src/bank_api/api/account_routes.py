@@ -19,15 +19,9 @@ def get_balance(
     pool=Depends(get_pool), 
     account_service=Depends(get_account_service)
     ):
-    
-    try:
-        with pool.connection() as conn:
-            balance = account_service.get_balance(conn , account_id, authenticated_user_id)
-
-        return {"balance" : balance}
-
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+    with pool.connection() as conn:
+        balance = account_service.get_balance(conn , account_id, authenticated_user_id)
+    return {"balance" : balance}
 
 @router.get("/api/account/accounts")
 @limiter.limit("10/minute")
@@ -37,15 +31,10 @@ def get_accounts(
     pool=Depends(get_pool),
     account_service=Depends(get_account_service)
     ):
+    with pool.connection() as conn:
+        accounts = account_service.get_accounts(conn ,authenticated_user_id)
+    return accounts
 
-    try:
-        with pool.connection() as conn:
-            accounts = account_service.get_accounts(conn ,authenticated_user_id)
-
-        return accounts
-
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
 
 class CreateAccount(BaseModel):
     account_name: Literal["Personal", "Business","Savings"]
@@ -66,7 +55,6 @@ def create_account(
     return {"message": "Account created."}
 
 
-
 @router.post("/api/accounts/deposit")
 @limiter.limit("10/minute")
 def deposit_balance(
@@ -77,18 +65,9 @@ def deposit_balance(
     pool = Depends(get_pool), 
     account_service = Depends(get_account_service)
     ):
-    
-    try: 
-        with pool.connection() as conn:
-            account_service.deposit_balance(conn, account_id, amount_to_deposit, authenticated_user_id)   
-        return {"message": "Deposit successful"}
-
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-    except AccountNotFound as e:
-        raise HTTPException(status_code=404, detail=str(e))
-
+    with pool.connection() as conn:
+        account_service.deposit_balance(conn, account_id, amount_to_deposit, authenticated_user_id)   
+    return {"message": "Deposit successful"}
 
 @router.post("/api/accounts/withdraw")
 @limiter.limit("10/minute")
@@ -100,9 +79,9 @@ def withdraw_balance(
     pool=Depends(get_pool), 
     account_service=Depends(get_account_service)
     ):
-        with pool.connection() as conn:
-            account_service.withdraw_balance(conn, account_id, amount_to_withdraw, authenticated_user_id)   
-        return {"message": "Withdraw successful"}
+    with pool.connection() as conn:
+        account_service.withdraw_balance(conn, account_id, amount_to_withdraw, authenticated_user_id)   
+    return {"message": "Withdraw successful"}
 
 
 class TransferAmount(BaseModel):
@@ -119,12 +98,6 @@ def transfer_amount(
     pool=Depends(get_pool), 
     account_service=Depends(get_account_service)
     ):
-
-    try:
-        with pool.connection() as conn:
-            account_service.transfer_from_to(conn, transfer.transfer_amount, transfer.acc_from, transfer.acc_to, authenticated_user_id)
-        return {"message" : "Transfer successful."}
-
-    except ValueError as e:
-            raise HTTPException(status_code=400, detail=str(e))
-        
+    with pool.connection() as conn:
+        account_service.transfer_from_to(conn, transfer.transfer_amount, transfer.acc_from, transfer.acc_to, authenticated_user_id)
+    return {"message" : "Transfer successful."}
