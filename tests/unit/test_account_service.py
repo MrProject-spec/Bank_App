@@ -3,6 +3,7 @@ from decimal import Decimal
 from unittest.mock import MagicMock
 
 from bank_api.services.account_services import AccountServices
+from bank_api.api.error_handler import InvalidAmount
 
 def test_get_balance_return_row():
     account_repo = MagicMock()
@@ -40,7 +41,7 @@ def test_withdraw_balance_valid():
 def test_withdraw_return_value_error():
     account_repo = MagicMock()
     service = AccountServices(account_repo)
-    with pytest.raises(ValueError, match="Withdraw amount must be greater than zero"):
+    with pytest.raises(InvalidAmount, match="Withdraw amount must be greater than zero."):
          service.withdraw_balance(None, 1, -50, 1)
 
 def test_transfer_from_to_valit():

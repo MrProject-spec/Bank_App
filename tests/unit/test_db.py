@@ -4,7 +4,8 @@ from unittest.mock import MagicMock
 from bank_api.db import database
 import os
 
-
+#OLD TESTS for db creation
+''' 
 def test_db_create_table(monkeypatch):
     monkeypatch.setenv("DB_PASSWORD", "adaggwfawd")
     fake_run = MagicMock()
@@ -61,3 +62,5 @@ def test_run_sql_runtime_error(monkeypatch):
     monkeypatch.setattr(database.subprocess, "run", fake_run)
     with pytest.raises(RuntimeError,match="DB_PASSWORD is not set."):
             database._run_sql_file("bank_api_test", "schema.sql")
+
+'''

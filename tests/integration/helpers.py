@@ -1,7 +1,7 @@
 
 from bank_api.main import bank_app
 from bank_api.repositories.users_repository import UserRepository
-from bank_api.repositories.account_repository import AccountRepository, AccountNotFound, WithdrawFail
+from bank_api.repositories.account_repository import AccountRepository
 
 user_repo = UserRepository()
 account_repo = AccountRepository()

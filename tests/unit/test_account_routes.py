@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from bank_api.main import bank_app
 from bank_api.dependencies import get_pool, get_account_service
 from bank_api.core.security import get_token_user_id
-from bank_api.repositories.account_repository import AccountNotFound, WithdrawFail
+from bank_api.api.error_handler import AccountNotFound, InsufficientFunds, InvalidAmount
 
 @pytest.fixture
 def client():
@@ -116,21 +116,18 @@ def test_account_withdraw_return_200(client):
 
 def test_account_withdraw_value_erro(client):
     test_client, account_service = client
-    account_service.withdraw_balance.side_effect =  ValueError("Withdraw amount must be greater than zero")
+    account_service.withdraw_balance.side_effect =  InvalidAmount("Withdraw amount must be greater than zero.")
     response = test_client.post("/api/accounts/withdraw" ,params={"account_id": 1}, json={"amount_to_withdraw": 100})
-
     assert response.status_code == 400
-    assert response.json()["detail"] == ("Withdraw amount must be greater than zero")
+    assert response.json()["detail"] == ("Withdraw amount must be greater than zero.")
     account_service.withdraw_balance.assert_called_once()
 
 def test_account_withdraw_fail(client):
-
     test_client, account_service = client
-    account_service.withdraw_balance.side_effect =  WithdrawFail("Withdraw Fail to execute.")
+    account_service.withdraw_balance.side_effect =  InsufficientFunds("Insufficient funds.")
     response = test_client.post("/api/accounts/withdraw", params={"account_id": 1}, json={"amount_to_withdraw" : 100})
-
-    assert response.status_code == 404
-    assert response.json()["detail"] == ("Withdraw Fail to execute.")
+    assert response.status_code == 400
+    assert response.json()["detail"] == ("Insufficient funds.")
     account_service.withdraw_balance.assert_called_once()
 
 def test_account_transfer_return_200(client):

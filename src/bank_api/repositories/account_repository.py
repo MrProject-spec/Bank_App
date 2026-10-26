@@ -1,10 +1,5 @@
 from psycopg.rows import dict_row
-
-class AccountNotFound(Exception):
-    pass
-
-class WithdrawFail(Exception):
-    pass
+from bank_api.api.error_handler import AccountNotFound, InsufficientFunds
 
 
 class AccountRepository():
@@ -77,7 +72,13 @@ class AccountRepository():
                     (amount_to_withdraw, account_id, authenticated_user_id, amount_to_withdraw)
                 )
                 if cur.rowcount == 0:
-                     raise WithdrawFail("Withdraw Fail to execute.")
+                    cur.execute(
+                        "SELECT 1 FROM accounts WHERE account_id = %s AND user_id = %s",
+                        (account_id, authenticated_user_id)
+                    )
+                    if cur.fetchone() is None:
+                        raise AccountNotFound("Account not found.")
+                    raise InsufficientFunds("Insufficient funds.")
                 cur.execute(
                     """
                     INSERT INTO transactions (from_account, to_account, transaction_type, amount)

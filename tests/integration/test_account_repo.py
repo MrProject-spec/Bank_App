@@ -2,8 +2,9 @@ import pytest
 from decimal import Decimal
 
 from bank_api.dependencies import get_pool 
-from bank_api.repositories.account_repository import AccountRepository, AccountNotFound, WithdrawFail
+from bank_api.repositories.account_repository import AccountRepository
 from bank_api.repositories.users_repository import UserRepository
+from bank_api.api.error_handler import AccountNotFound, InsufficientFunds
 
 user_repo = UserRepository()
 account_repo = AccountRepository()
@@ -49,7 +50,7 @@ def test_withdraw_failed_execute():
         user_id = _make_user(conn, "placeholder-hash", "filler", "filler@test.com" )
         account_id = _make_account(conn, user_id)  
         account_repo.deposit_balance(conn, account_id, Decimal("10"), user_id)
-        with pytest.raises(WithdrawFail, match="Withdraw Fail to execute."):
+        with pytest.raises(AccountNotFound, match="Account not found."):
             account_repo.withdraw_balance(conn, 12, Decimal("100"), user_id)
 
 def test_transfer_from_to_valit():

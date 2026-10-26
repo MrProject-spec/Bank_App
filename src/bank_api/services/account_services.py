@@ -1,3 +1,5 @@
+from bank_api.api.error_handler import InsufficientFunds, AccountNotFound, InvalidAmount
+
 
 class AccountServices():
     def __init__(self, account_repo):
@@ -27,8 +29,9 @@ class AccountServices():
 
     def withdraw_balance(self, conn, account_id, amount_to_withdraw, authenticated_user_id):
         if amount_to_withdraw <= 0:
-            raise ValueError("Withdraw amount must be greater than zero")
+            raise InvalidAmount("Withdraw amount must be greater than zero.")
         self.account_repo.withdraw_balance(conn, account_id, amount_to_withdraw, authenticated_user_id)
+
 
     def transfer_from_to(self, conn, transfer_amount, transfer_acc_from, transfer_acc_to, authenticated_user_id):
         if transfer_acc_from == transfer_acc_to:

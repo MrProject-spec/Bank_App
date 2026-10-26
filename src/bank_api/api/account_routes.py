@@ -3,11 +3,10 @@ from typing import Literal
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, HTTPException, Depends, Body, Request
 
-from bank_api.repositories.account_repository import AccountNotFound, WithdrawFail
 from bank_api.core.security import get_token_user_id
 from bank_api.dependencies import get_pool, get_account_service
-
 from bank_api.api.limiter import limiter
+from bank_api.api.error_handler import AccountNotFound
 
 router = APIRouter()
 
@@ -101,17 +100,9 @@ def withdraw_balance(
     pool=Depends(get_pool), 
     account_service=Depends(get_account_service)
     ):
-
-    try: 
         with pool.connection() as conn:
             account_service.withdraw_balance(conn, account_id, amount_to_withdraw, authenticated_user_id)   
         return {"message": "Withdraw successful"}
-
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-    except WithdrawFail as e:
-        raise HTTPException(status_code=404, detail=str(e))
 
 
 class TransferAmount(BaseModel):

@@ -1,25 +1,22 @@
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from contextlib import asynccontextmanager
 import uvicorn
 
-from bank_api.db.database import db_create, db_create_test, db_set_test
 from bank_api.api.account_routes import router as account_router
 from bank_api.api.user_routes import router as user_router
 from bank_api.api.debug_routes import router as debug_router
 from bank_api.api.limiter import setup_limiter
 from bank_api.dependencies import pool
+from bank_api.api.error_handler import BankError
 
-# i dont want to write sxsdklad before run
 def main():
-    uvicorn.run("bank_api.main:bank_app", reload=True)
+    uvicorn.run("bank_api.main:bank_app", reload=False)
 
 # When testing, have both db create and db set
 @asynccontextmanager
 async def my_startup(bank_app: FastAPI):
     # START UP / when cleaning and reseting db
-    #db_create()
-    #db_create_test()
-    #db_set_test()
     
     yield 
     # SHUTDOWN
@@ -29,6 +26,10 @@ async def my_startup(bank_app: FastAPI):
 
 
 bank_app = FastAPI(lifespan=my_startup)
+
+@bank_app.exception_handler(BankError)
+def bank_error_handler(request, exc: BankError):
+    return JSONResponse(status_code=exc.status_code, content={"detail": str(exc)})
 
 setup_limiter(bank_app)
 

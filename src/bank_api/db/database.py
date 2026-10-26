@@ -35,12 +35,4 @@ def _run_sql_file(dbname: str, filename: str) -> None:
         check=True,
     )
 
-def db_create_test():
-    _run_sql_file(TEST_DB, "schema.sql")
-
-def db_create():
-    _run_sql_file(REAL_DB, "schema.sql")
-
-def db_set_test():
-    _run_sql_file(TEST_DB, "seed.sql")
 
