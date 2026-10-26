@@ -1,5 +1,5 @@
 from psycopg.rows import dict_row
-from bank_api.api.error_handler import AccountNotFound, InsufficientFunds
+from bank_api.api.error_handler import AccountNotFound, InsufficientFunds, InvalidTransfere
 
 
 class AccountRepository():
@@ -106,7 +106,7 @@ class AccountRepository():
                 raise AccountNotFound("One or both accounts do not exist.")
             
             if accounts[0][3] != accounts[1][3]:
-                raise ValueError("Cannot transfer between different currencies.")
+                raise InvalidTransfere("Cannot transfer between different currencies.")
             
             cur.execute(
                 """
@@ -119,7 +119,7 @@ class AccountRepository():
                 (transfer_amount, transfer_acc_from, transfer_amount, authenticated_user_id)
             )
             if cur.rowcount != 1:
-                raise ValueError("Insufficient funds.")
+                raise InsufficientFunds("Insufficient funds.")
 
             cur.execute(
                 """

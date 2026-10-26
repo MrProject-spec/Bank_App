@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from bank_api.dependencies import get_pool, get_user_service, get_redis
 from bank_api.core.security import require_admin, get_token_user_id
 from bank_api.main import bank_app
-
+from bank_api.api.error_handler import UserNotFound
 @pytest.fixture
 def client():
     pool = MagicMock()
@@ -53,13 +53,13 @@ def test_delete_user_valid(client):
 def test_delete_yourself_error(client):
     test_client, pool, cur, user_service, redis_client= client
     r = test_client.delete("/api/user/deactivate",params={"user_id_to_deactivate": 1})
-    assert r.status_code == 400
+    assert r.status_code == 401
     assert r.json()["detail"] == ("You cannot deactivate yourself." )
 
 
 def test_delete_value_error(client):
     test_client, pool, cur, user_service, redis_client= client
-    user_service.deactivate_user.side_effect = ValueError("User to deactivate not found.")
+    user_service.deactivate_user.side_effect = UserNotFound("User to deactivate not found.")
 
     r = test_client.delete("/api/user/deactivate",params={"user_id_to_deactivate": 2})
 

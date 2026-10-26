@@ -4,7 +4,7 @@ from decimal import Decimal
 from bank_api.dependencies import get_pool 
 from bank_api.repositories.account_repository import AccountRepository
 from bank_api.repositories.users_repository import UserRepository
-from bank_api.api.error_handler import AccountNotFound, InsufficientFunds
+from bank_api.api.error_handler import AccountNotFound, InsufficientFunds, InvalidTransfere
 
 user_repo = UserRepository()
 account_repo = AccountRepository()
@@ -82,7 +82,7 @@ def test_transfer_from_to_differenct_curr():
         account_id_first = _make_account(conn, user_id_first)  
         account_id_second = _make_account(conn, user_id_second, "JPY") 
         account_repo.deposit_balance(conn, account_id_first, Decimal("10"), user_id_first)
-        with pytest.raises(ValueError, match="Cannot transfer between different currencies."):
+        with pytest.raises(InvalidTransfere, match="Cannot transfer between different currencies."):
             account_repo.transfer_from_to(conn, 5, account_id_first, account_id_second, account_id_first)
 
 def test_transfer_from_to_insuficient_funs():
@@ -93,5 +93,5 @@ def test_transfer_from_to_insuficient_funs():
         account_id_first = _make_account(conn, user_id_first)  
         account_id_second = _make_account(conn, user_id_second) 
         account_repo.deposit_balance(conn, account_id_first, Decimal("10"), user_id_first)
-        with pytest.raises(ValueError, match="Insufficient funds."):
+        with pytest.raises(InsufficientFunds, match="Insufficient funds."):
             account_repo.transfer_from_to(conn, 15, account_id_first, account_id_second, account_id_first)

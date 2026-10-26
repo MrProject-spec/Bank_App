@@ -1,5 +1,9 @@
 class BankError(Exception):
     status_code = 400
+    # This here causes errors to return strings but also dict
+    def __init__(self, detail="Request failed."):
+        super().__init__(detail)
+        self.detail = detail
 
 class AccountNotFound(BankError):
     status_code = 404
@@ -21,3 +25,12 @@ class InvalidAmount(BankError):
 
 class InvalidTransfere(BankError):
     status_code = 400
+
+class TableNotFound(BankError):
+    status_code = 404
+
+class DatabaseNotRunning(BankError):
+    status_code = 503
+
+class ServiceUnavailable(BankError):
+    status_code = 503

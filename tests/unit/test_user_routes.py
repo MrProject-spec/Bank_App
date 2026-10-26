@@ -5,6 +5,8 @@ from fastapi.testclient import TestClient
 from bank_api.main import bank_app
 from bank_api.dependencies import get_pool, get_user_service, user_service
 from bank_api.core.security import get_token_user_id
+from bank_api.api.error_handler import UserNotFound, InvalidCredentials
+
 
 @pytest.fixture
 def client():
@@ -41,7 +43,7 @@ def test_login_user(client):
 
 def test_login_user_return_401(client):
     test_client, user_service = client
-    user_service.login_auth.side_effect = ValueError("Invalid email or password.")
+    user_service.login_auth.side_effect = InvalidCredentials("Invalid email or password.")
 
     response = test_client.post(
         "/api/auth/login",
@@ -77,7 +79,7 @@ def test_user_info_return_200(client):
 
 def test_user_info_user_not_found(client):
     test_client, user_service = client
-    user_service.get_info.side_effect = ValueError("User not found.")
+    user_service.get_info.side_effect = UserNotFound("User not found.")
     response = test_client.get("/api/users/me")
     assert response.status_code == 404
     assert response.json()["detail"] == "User not found."

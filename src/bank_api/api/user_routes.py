@@ -3,9 +3,7 @@ from pydantic import BaseModel, Field, EmailStr
 
 from bank_api.core.security import create_access_token, get_token_user_id
 from bank_api.core.security import ACCESS_TOKEN_EXPIRE_MINUTES
-
 from bank_api.dependencies import get_pool, get_user_service
-
 from bank_api.api.limiter import limiter
 
 router  = APIRouter()
@@ -18,14 +16,9 @@ def get_info(
     pool = Depends(get_pool), 
     user_service = Depends(get_user_service)
     ):
-
-    try:
-        with pool.connection() as conn:
-            user_info = user_service.get_info(conn , authenticated_user_id)
-        return user_info
-
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+    with pool.connection() as conn:
+        user_info = user_service.get_info(conn , authenticated_user_id)
+    return user_info
 
 
 

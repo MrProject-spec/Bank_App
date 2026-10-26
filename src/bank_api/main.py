@@ -27,9 +27,10 @@ async def my_startup(bank_app: FastAPI):
 
 bank_app = FastAPI(lifespan=my_startup)
 
+# Handels errors, which are called from api/error_handler
 @bank_app.exception_handler(BankError)
 def bank_error_handler(request, exc: BankError):
-    return JSONResponse(status_code=exc.status_code, content={"detail": str(exc)})
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
 
 setup_limiter(bank_app)
 

@@ -8,17 +8,14 @@ from bank_api.core.security import require_admin, get_token_user_id
 from ..dependencies import get_redis
 
 from bank_api.api.limiter import limiter
-
+from bank_api.api.error_handler import TableNotFound, InvalidCredentials, DatabaseNotRunning, ServiceUnavailable
 router = APIRouter()
 
 ALLOWED_TABLES = {"users", "accounts"}
 @router.get("/api/table_info", dependencies=[Depends(require_admin)])
 def get_tables(info = "users", pool = Depends(get_pool)):
     if info not in ALLOWED_TABLES:
-        raise HTTPException(
-            status_code=404,
-            detail="Table not found."
-        )
+        raise TableNotFound("Table not found.")
     with pool.connection() as conn:
         with conn.cursor() as cur:
             cur.execute(
@@ -37,12 +34,9 @@ def deactivate_user(
     user_service = Depends(get_user_service)
     ):
     if user_id_to_deactivate == admin_id:
-        raise HTTPException(status_code=400, detail="You cannot deactivate yourself.")
-    try:
-        with pool.connection() as conn:
-            user_service.deactivate_user(user_id_to_deactivate, conn)            
-    except ValueError as e:
-            raise HTTPException(status_code=404, detail=str(e))
+        raise InvalidCredentials("You cannot deactivate yourself.")
+    with pool.connection() as conn:
+        user_service.deactivate_user(user_id_to_deactivate, conn)            
 
 
 @router.get("/db/health", dependencies=[Depends(require_admin)])
@@ -52,13 +46,7 @@ def status_db(pool = Depends(get_pool)):
             conn.execute("SELECT 1")
         return {"status" : "ok", "database" : "connected"}
     except psycopg.Error:
-        raise HTTPException(
-            status_code=503,
-            detail={
-                "status": "error",
-                "database": "unavailable",
-            },
-        )
+        raise DatabaseNotRunning({"status": "error", "database": "unavailable"})
 
 @router.get("/health")
 @limiter.limit("5/minute")
@@ -85,7 +73,7 @@ def health_check(request: Request, pool = Depends(get_pool), redis_client: Redis
     if all(status == "ok" for status in checks.values()):
         return {"status": "ok", "checks": checks}
     else:
-        raise HTTPException(status_code=503,detail={"status": "unavailable","checks": checks})
+        raise ServiceUnavailable({"status": "unavailable","checks": checks})
 
     
     
