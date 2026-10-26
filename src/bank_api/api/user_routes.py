@@ -35,13 +35,10 @@ def create_user(
     pool = Depends(get_pool), 
     user_service = Depends(get_user_service)
     ):
+    with pool.connection() as conn:
+        user_service.create_user(conn, user.name, user.email, user.password)     
+    return {"message": "User created."}
 
-    try: 
-        with pool.connection() as conn:
-            user_service.create_user(conn, user.name, user.email, user.password)     
-        return {"message": "User created."}
-    except ValueError as e:
-        raise HTTPException(status_code=409, detail=str(e))
 
 
 class LoginUser(BaseModel):
@@ -57,15 +54,11 @@ def login_user(
     pool = Depends(get_pool), 
     user_service = Depends(get_user_service)
     ):
-
-    try:
-        with pool.connection() as conn:
-            temp_user_info = user_service.login_auth(conn, login.email, login.password)
-        access_token = create_access_token(temp_user_info["user_id"])
-        response.set_cookie(key="jwt_token", value=access_token, httponly=True, secure=True, samesite="lax", max_age= ACCESS_TOKEN_EXPIRE_MINUTES * 60) # Use secure HTTPS, now false 
-        return {"message": "Login successful."}
-    except ValueError as e:
-        raise HTTPException(status_code=401, detail=str(e))
+    with pool.connection() as conn:
+        temp_user_info = user_service.login_auth(conn, login.email, login.password)
+    access_token = create_access_token(temp_user_info["user_id"])
+    response.set_cookie(key="jwt_token", value=access_token, httponly=True, secure=True, samesite="lax", max_age= ACCESS_TOKEN_EXPIRE_MINUTES * 60) # Use secure HTTPS, now false 
+    return {"message": "Login successful."}
 
 
 @router.post("/api/auth/logout")

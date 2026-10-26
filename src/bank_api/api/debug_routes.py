@@ -49,7 +49,7 @@ def status_db(pool = Depends(get_pool)):
         raise DatabaseNotRunning({"status": "error", "database": "unavailable"})
 
 @router.get("/health")
-@limiter.limit("5/minute")
+@limiter.limit("20/minute")
 def health_check(request: Request, pool = Depends(get_pool), redis_client: Redis = Depends(get_redis)):
     checks = {}
 

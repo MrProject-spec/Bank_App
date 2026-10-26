@@ -44,7 +44,7 @@ def test_withdraw_balance_valid():
         balance = conn.execute("SELECT balance FROM accounts WHERE account_id = %s", (account_id,)).fetchone()[0]
     assert balance == Decimal("5.0")
 
-def test_withdraw_failed_execute():
+def test_withdraw_failed_execute_account_not_found():
     pool = get_pool()
     with pool.connection() as conn:
         user_id = _make_user(conn, "placeholder-hash", "filler", "filler@test.com" )
@@ -52,6 +52,17 @@ def test_withdraw_failed_execute():
         account_repo.deposit_balance(conn, account_id, Decimal("10"), user_id)
         with pytest.raises(AccountNotFound, match="Account not found."):
             account_repo.withdraw_balance(conn, 12, Decimal("100"), user_id)
+
+
+def test_withdraw_failed_execute_insufficient_funds():
+    pool = get_pool()
+    with pool.connection() as conn:
+        user_id = _make_user(conn, "placeholder-hash", "filler", "filler@test.com" )
+        account_id = _make_account(conn, user_id)  
+        account_repo.deposit_balance(conn, account_id, Decimal("10"), user_id)
+        with pytest.raises(InsufficientFunds, match="Insufficient funds."):
+            account_repo.withdraw_balance(conn, user_id, Decimal("100"), user_id)
+
 
 def test_transfer_from_to_valit():
     pool = get_pool()
