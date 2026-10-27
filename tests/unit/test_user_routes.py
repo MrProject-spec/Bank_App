@@ -94,6 +94,6 @@ def test_user_info_user_not_found(client):
 
 
 def test_user_logout(client):
-    test_client, user_service = client
+    test_client, _ = client
     response = test_client.post("/api/auth/logout")
     assert response.status_code == 200

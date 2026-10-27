@@ -1,4 +1,5 @@
 from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
 from psycopg.errors import CheckViolation, UniqueViolation
 
 from bank_api.api.error_handler import (
@@ -41,7 +42,7 @@ class UserServices:
             raise InvalidCredentials("Invalid email or password.")
         try:
             ph.verify(temp_user_info["password"], login_password)
-        except:
+        except VerifyMismatchError:
             raise InvalidCredentials("Invalid email or password.")
 
         if ph.check_needs_rehash(temp_user_info["password"]):
