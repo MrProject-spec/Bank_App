@@ -10,4 +10,7 @@ limiter = Limiter(key_func=get_remote_address, storage_uri=redis_config["redis_u
 
 def setup_limiter(bank_app: FastAPI) -> None:
     bank_app.state.limiter = limiter
-    bank_app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+    bank_app.add_exception_handler(
+        RateLimitExceeded,
+        _rate_limit_exceeded_handler,  # type: ignore[arg-type]
+    )

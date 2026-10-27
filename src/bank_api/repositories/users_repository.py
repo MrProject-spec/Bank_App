@@ -25,7 +25,7 @@ class UserRepository:
                 (user_name, user_email, hashed_password),
             )
 
-    def get_login(self, conn, email) -> dict:
+    def get_login(self, conn, email) -> dict | None:
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
                 """

@@ -15,6 +15,7 @@ dependencies = [
     "psycopg[binary]>=3.3.6",
     "pydantic[email]>=2.13.5",
     "pyjwt>=2.15.1",
+    "pyright>=1.1.414",
     "python-dotenv>=1.2.3",
     "redis>=8.1.0",
     "slowapi>=0.1.10",
@@ -42,3 +43,7 @@ dev = [
 # Ignore FastApi depends, dependancy injection ignore
 [tool.ruff.lint]
 ignore = ["B008"]
+
+[tool.pyright]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
