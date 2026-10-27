@@ -15,7 +15,6 @@ dependencies = [
     "psycopg[binary]>=3.3.6",
     "pydantic[email]>=2.13.5",
     "pyjwt>=2.15.1",
-    "pyright>=1.1.414",
     "python-dotenv>=1.2.3",
     "redis>=8.1.0",
     "slowapi>=0.1.10",
@@ -34,6 +33,7 @@ module-root = "src"
 [dependency-groups]
 dev = [
     "httpx>=0.28.1",
+    "pyright>=1.1.414",
     "pytest>=9.1.1",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.2",

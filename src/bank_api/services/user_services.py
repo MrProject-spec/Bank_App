@@ -63,3 +63,6 @@ class UserServices:
         deactivated = self.user_repo.deactivate_user(user_id_to_deactivate, conn)
         if not deactivated:
             raise UserNotFound("User to deactivate not found.")
+
+    def is_active(self, conn, user_id) -> bool:
+        return self.user_repo.is_active(conn, user_id)
