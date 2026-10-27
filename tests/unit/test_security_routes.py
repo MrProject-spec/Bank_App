@@ -1,10 +1,12 @@
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
+from typing import cast
 from unittest.mock import MagicMock
 
 import jwt
 import pytest
 from fastapi import HTTPException
+from starlette.requests import Request
 
 from bank_api.core.security import (
     ALGORITHM,
@@ -19,14 +21,14 @@ from bank_api.core.security import (
 def test_get_token_user_id_valid():
     token = create_access_token(1)
     request = SimpleNamespace(cookies={"jwt_token": token})
-    result = get_token_user_id(request)
+    result = get_token_user_id(cast(Request, request))
     assert result == 1
 
 
 def test_auth_required():
     request = SimpleNamespace(cookies={"jwt_token": None})
     with pytest.raises(HTTPException) as e:
-        get_token_user_id(request)
+        get_token_user_id(cast(Request, request))
     assert e.value.status_code == 401
     assert e.value.detail == ("Authentication required.")
 
@@ -38,7 +40,7 @@ def test_token_expired():
     )
     request = SimpleNamespace(cookies={"jwt_token": expired_token})
     with pytest.raises(HTTPException) as e:
-        get_token_user_id(request)
+        get_token_user_id(cast(Request, request))
     assert e.value.status_code == 401
     assert e.value.detail == ("Expired token.")
 
@@ -46,7 +48,7 @@ def test_token_expired():
 def test_token_invalid():
     request = SimpleNamespace(cookies={"jwt_token": "123"})
     with pytest.raises(HTTPException) as e:
-        get_token_user_id(request)
+        get_token_user_id(cast(Request, request))
     assert e.value.status_code == 401
     assert e.value.detail == ("Invalid token.")
 
@@ -56,7 +58,7 @@ def test_token_without_user_id_returns_401():
     request = SimpleNamespace(cookies={"jwt_token": token})
 
     with pytest.raises(HTTPException) as e:
-        get_token_user_id(request)
+        get_token_user_id(cast(Request, request))
     assert e.value.status_code == 401
     assert e.value.detail == ("Invalid token.")
 
