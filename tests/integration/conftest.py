@@ -18,14 +18,16 @@ SCHEMA = Path(bank_api.__file__).parent / "db" / "schema.sql"
 @pytest.fixture(scope="session", autouse=True)  # this will automaticaly run
 def only_test_database():
     with pool.connection() as conn:
-        name = conn.execute("SELECT current_database()").fetchone()[0]
+        row = conn.execute("SELECT current_database()").fetchone()
+        assert row is not None
+        name = row[0]
     assert name.endswith("_test"), f"Refusing to run tests against {name}"
 
 
 @pytest.fixture(scope="session", autouse=True)
 def create_schema(only_test_database):
     with pool.connection() as conn:
-        conn.execute(SCHEMA.read_text())
+        conn.execute(SCHEMA.read_text())  # type: ignore[arg-type]
 
 
 @pytest.fixture(autouse=True)

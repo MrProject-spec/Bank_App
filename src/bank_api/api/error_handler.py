@@ -2,7 +2,9 @@ class BankError(Exception):
     status_code = 400
 
     # This here causes errors to return strings but also dict
-    def __init__(self, detail="Request failed."):
+    def __init__(
+        self, detail: str | dict[str, str | dict[str, str]] = "Request failed."
+    ):
         super().__init__(detail)
         self.detail = detail
 

@@ -37,7 +37,7 @@ def get_account_service():
 redis_config = load_redis_config()
 redis_client = Redis(
     host=redis_config["redis_host"],
-    port=redis_config["redis_port"],
+    port=int(redis_config["redis_port"]),
     db=0,
     socket_connect_timeout=2,
     socket_timeout=2,

@@ -35,7 +35,7 @@ def get_token_user_id(request: Request):
     return user_id
 
 
-def create_access_token(user_id: int) -> str:
+def create_access_token(user_id: int | None) -> str:
     expires = datetime.now(UTC) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = jwt.encode(
         {"user_id": user_id, "exp": expires}, SECRET_KEY, algorithm=ALGORITHM
