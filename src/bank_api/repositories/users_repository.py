@@ -1,8 +1,7 @@
-
 from psycopg.rows import dict_row
 
 
-class UserRepository():
+class UserRepository:
     def get_user_info(self, conn, authenticated_user_id) -> dict:
         with conn.cursor(row_factory=dict_row) as cur:
             cur.execute(
@@ -12,7 +11,7 @@ class UserRepository():
                 WHERE  user_id = %s
                     AND deleted_at IS NULL
                 """,
-                (authenticated_user_id,)
+                (authenticated_user_id,),
             )
             return cur.fetchone()
 
@@ -23,7 +22,7 @@ class UserRepository():
                 INSERT INTO users (name, email, password)
                 VALUES (%s, %s, %s)
                 """,
-                (user_name, user_email, hashed_password)
+                (user_name, user_email, hashed_password),
             )
 
     def get_login(self, conn, email) -> dict:
@@ -35,8 +34,8 @@ class UserRepository():
                 WHERE email = %s
                     AND deleted_at IS NULL
                 """,
-                (email,)
-            )        
+                (email,),
+            )
             row = cur.fetchone()
         if row is None:
             return None
@@ -50,7 +49,7 @@ class UserRepository():
                 SET password = %s
                 WHERE user_id = %s 
                 """,
-                (hashed_password, user_id)
+                (hashed_password, user_id),
             )
 
     def get_role(self, conn, authenticated_user_id) -> dict:
@@ -62,7 +61,7 @@ class UserRepository():
                 WHERE user_id = %s
                     AND deleted_at IS NULL
                 """,
-                (authenticated_user_id,)
+                (authenticated_user_id,),
             )
             return cur.fetchone()
 
@@ -76,6 +75,6 @@ class UserRepository():
                     AND deleted_at IS NULL
                 RETURNING user_id
                 """,
-            (user_id_to_delete,)
+                (user_id_to_delete,),
             )
             return cur.fetchone() is not None

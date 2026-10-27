@@ -1,25 +1,28 @@
-from fastapi import APIRouter, HTTPException, Depends, Response, Request
-from pydantic import BaseModel, Field, EmailStr
+from fastapi import APIRouter, Depends, Request, Response
+from pydantic import BaseModel, EmailStr, Field
 
-from bank_api.core.security import create_access_token, get_token_user_id
-from bank_api.core.security import ACCESS_TOKEN_EXPIRE_MINUTES
-from bank_api.dependencies import get_pool, get_user_service
 from bank_api.api.limiter import limiter
+from bank_api.core.security import (
+    ACCESS_TOKEN_EXPIRE_MINUTES,
+    create_access_token,
+    get_token_user_id,
+)
+from bank_api.dependencies import get_pool, get_user_service
 
-router  = APIRouter()
+router = APIRouter()
+
 
 @router.get("/api/users/me")
 @limiter.limit("10/minute")
 def get_info(
     request: Request,
-    authenticated_user_id: int = Depends(get_token_user_id), 
-    pool = Depends(get_pool), 
-    user_service = Depends(get_user_service)
-    ):
+    authenticated_user_id: int = Depends(get_token_user_id),
+    pool=Depends(get_pool),
+    user_service=Depends(get_user_service),
+):
     with pool.connection() as conn:
-        user_info = user_service.get_info(conn , authenticated_user_id)
+        user_info = user_service.get_info(conn, authenticated_user_id)
     return user_info
-
 
 
 class CreateUser(BaseModel):
@@ -27,37 +30,45 @@ class CreateUser(BaseModel):
     email: EmailStr = Field(max_length=255)
     password: str = Field(min_length=8)
 
+
 @router.post("/api/auth/register")
 @limiter.limit("5/minute")
 def create_user(
     request: Request,
-    user: CreateUser, 
-    pool = Depends(get_pool), 
-    user_service = Depends(get_user_service)
-    ):
+    user: CreateUser,
+    pool=Depends(get_pool),
+    user_service=Depends(get_user_service),
+):
     with pool.connection() as conn:
-        user_service.create_user(conn, user.name, user.email, user.password)     
+        user_service.create_user(conn, user.name, user.email, user.password)
     return {"message": "User created."}
-
 
 
 class LoginUser(BaseModel):
     email: EmailStr = Field(max_length=255)
     password: str = Field(min_length=8)
 
+
 @router.post("/api/auth/login")
 @limiter.limit("3/minute")
 def login_user(
     request: Request,
-    response: Response, 
-    login: LoginUser, 
-    pool = Depends(get_pool), 
-    user_service = Depends(get_user_service)
-    ):
+    response: Response,
+    login: LoginUser,
+    pool=Depends(get_pool),
+    user_service=Depends(get_user_service),
+):
     with pool.connection() as conn:
         temp_user_info = user_service.login_auth(conn, login.email, login.password)
     access_token = create_access_token(temp_user_info["user_id"])
-    response.set_cookie(key="jwt_token", value=access_token, httponly=True, secure=True, samesite="lax", max_age= ACCESS_TOKEN_EXPIRE_MINUTES * 60) # Use secure HTTPS, now false 
+    response.set_cookie(
+        key="jwt_token",
+        value=access_token,
+        httponly=True,
+        secure=True,
+        samesite="lax",
+        max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+    )  # Use secure HTTPS, now false
     return {"message": "Login successful."}
 
 
@@ -66,4 +77,3 @@ def login_user(
 def logout_user(request: Request, response: Response):
     response.delete_cookie(key="jwt_token", httponly=True, secure=True, samesite="lax")
     return {"message": "Logout successful."}
-

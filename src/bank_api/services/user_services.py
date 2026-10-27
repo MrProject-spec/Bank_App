@@ -1,15 +1,20 @@
-from psycopg.errors import UniqueViolation, CheckViolation
 from argon2 import PasswordHasher
+from psycopg.errors import CheckViolation, UniqueViolation
 
-from bank_api.api.error_handler import UserNotFound,EmailAlreadyRegistered,InvalidCredentials
+from bank_api.api.error_handler import (
+    EmailAlreadyRegistered,
+    InvalidCredentials,
+    UserNotFound,
+)
 
 ph = PasswordHasher()
 
-class UserServices():
+
+class UserServices:
     def __init__(self, user_repo):
         self.user_repo = user_repo
 
-    def get_info(self, conn , authenticated_user_id):
+    def get_info(self, conn, authenticated_user_id):
         row = self.user_repo.get_user_info(conn, authenticated_user_id)
 
         if row is None:
@@ -17,15 +22,15 @@ class UserServices():
 
         return row
 
-    def create_user(self, conn , user_name, user_email, user_password):
+    def create_user(self, conn, user_name, user_email, user_password):
 
-        hashed_password = ph.hash(user_password) 
-        
+        hashed_password = ph.hash(user_password)
+
         try:
             self.user_repo.create_user(conn, hashed_password, user_name, user_email)
         except UniqueViolation:
             raise EmailAlreadyRegistered("Email already registered.")
-        
+
         except CheckViolation:
             raise InvalidCredentials("Password does not meet the requirements.")
 
@@ -41,8 +46,10 @@ class UserServices():
 
         if ph.check_needs_rehash(temp_user_info["password"]):
             new_hashed_password = ph.hash(login_password)
-            self.user_repo.update_login(conn,  temp_user_info["user_id"], new_hashed_password)
-    
+            self.user_repo.update_login(
+                conn, temp_user_info["user_id"], new_hashed_password
+            )
+
         return temp_user_info
 
     def get_role(self, conn, authenticated_user_id) -> str:
