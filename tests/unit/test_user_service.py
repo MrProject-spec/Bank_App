@@ -81,8 +81,11 @@ def test_login_invalid_verify():
     user_service = UserServices(user_repo)
     user_repo.get_login.return_value = {"password": "some_hashed_password"}
 
-    with patch.object(PasswordHasher, "verify", side_effect=VerifyMismatchError), pytest.raises(InvalidCredentials, match="Invalid email or password."):
-            user_service.login_auth(conn, "josh@test.com", "wrong_password")
+    with (
+        patch.object(PasswordHasher, "verify", side_effect=VerifyMismatchError),
+        pytest.raises(InvalidCredentials, match="Invalid email or password."),
+    ):
+        user_service.login_auth(conn, "josh@test.com", "wrong_password")
 
 
 def test_get_role_valid():
