@@ -104,7 +104,6 @@ dependencies = [
     { name = "psycopg-pool" },
     { name = "pydantic", extra = ["email"] },
     { name = "pyjwt" },
-    { name = "pyright" },
     { name = "python-dotenv" },
     { name = "redis" },
     { name = "slowapi" },
@@ -114,6 +113,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "httpx" },
+    { name = "pyright" },
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "ruff" },
@@ -128,7 +128,6 @@ requires-dist = [
     { name = "psycopg-pool", specifier = ">=3.3.3" },
     { name = "pydantic", extras = ["email"], specifier = ">=2.13.5" },
     { name = "pyjwt", specifier = ">=2.15.1" },
-    { name = "pyright", specifier = ">=1.1.414" },
     { name = "python-dotenv", specifier = ">=1.2.3" },
     { name = "redis", specifier = ">=8.1.0" },
     { name = "slowapi", specifier = ">=0.1.10" },
@@ -138,6 +137,7 @@ requires-dist = [
 [package.metadata.requires-dev]
 dev = [
     { name = "httpx", specifier = ">=0.28.1" },
+    { name = "pyright", specifier = ">=1.1.414" },
     { name = "pytest", specifier = ">=9.1.1" },
     { name = "pytest-cov", specifier = ">=7.1.0" },
     { name = "ruff", specifier = ">=0.17.2" },
