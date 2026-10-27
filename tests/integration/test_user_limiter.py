@@ -64,7 +64,7 @@ def test_deposit_req_limit(make_client):
     assert response.status_code == 429
 
 
-def test_deposit_req_limit(make_client):
+def test_withdraw_req_limit(make_client):
     test_user = make_client()
     set_balance(test_user, 100)
     account_id = get_account_id(test_user)

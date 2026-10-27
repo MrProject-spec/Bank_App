@@ -33,7 +33,7 @@ def client():
 
 
 def test_get_tables_valid(client):
-    test_client, pool, cur, user_service, redis_client = client
+    test_client, _, cur, _, _ = client
     r = test_client.get("/api/table_info")
     assert r.status_code == 200
     assert r.json() == [[1, "Miiimi", "john@example.com"]]
@@ -41,27 +41,27 @@ def test_get_tables_valid(client):
 
 
 def test_get_tables_unknown_table_returns_404(client):
-    test_client, pool, cur, user_service, redis_client = client
+    test_client, pool, _, _, _ = client
     r = test_client.get("/api/table_info", params={"info": "pg_shadow"})
     assert r.status_code == 404
     pool.connection.assert_not_called()
 
 
 def test_delete_user_valid(client):
-    test_client, pool, cur, user_service, redis_client = client
+    test_client, _, _, _, _ = client
     r = test_client.delete("/api/user/deactivate", params={"user_id_to_deactivate": 2})
     assert r.status_code == 204
 
 
 def test_delete_yourself_error(client):
-    test_client, pool, cur, user_service, redis_client = client
+    test_client, _, _, _, _ = client
     r = test_client.delete("/api/user/deactivate", params={"user_id_to_deactivate": 1})
     assert r.status_code == 401
     assert r.json()["detail"] == ("You cannot deactivate yourself.")
 
 
 def test_delete_value_error(client):
-    test_client, pool, cur, user_service, redis_client = client
+    test_client, _, _, user_service, _ = client
     user_service.deactivate_user.side_effect = UserNotFound(
         "User to deactivate not found."
     )
@@ -73,14 +73,14 @@ def test_delete_value_error(client):
 
 
 def test_get_health(client):
-    test_client, pool, cur, user_service, redis_client = client
+    test_client, _, _, _, _ = client
     r = test_client.get("/db/health")
     assert r.status_code == 200
     assert r.json() == {"status": "ok", "database": "connected"}
 
 
 def test_get_health_error_unavailable_db(client):
-    test_client, pool, cur, user_service, redis_client = client
+    test_client, pool, _, _, _ = client
     conn = pool.connection.return_value.__enter__.return_value
     conn.execute.side_effect = psycopg.Error("Database unavailable")
     r = test_client.get("/db/health")
@@ -89,14 +89,14 @@ def test_get_health_error_unavailable_db(client):
 
 
 def test_health_check_valid(client):
-    test_client, pool, cur, user_service, redis_client = client
+    test_client, _, _, _, _ = client
     r = test_client.get("/health")
     assert r.status_code == 200
     assert r.json() == {"status": "ok", "checks": {"database": "ok", "redis": "ok"}}
 
 
 def test_health_check_db_error(client):
-    test_client, pool, cur, user_service, redis_client = client
+    test_client, pool, _, _, _ = client
     conn = pool.connection.return_value.__enter__.return_value
     conn.execute.side_effect = psycopg.Error("Database unavailable")
     r = test_client.get("/health")
@@ -108,7 +108,7 @@ def test_health_check_db_error(client):
 
 
 def test_health_check_redis_error(client):
-    test_client, pool, cur, user_service, redis_client = client
+    test_client, _, _, _, redis_client = client
     redis_client.ping.side_effect = RedisError("Redis unavailable")
     r = test_client.get("/health")
     assert r.status_code == 503

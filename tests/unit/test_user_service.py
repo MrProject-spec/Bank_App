@@ -2,6 +2,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 from argon2 import PasswordHasher
+from argon2.exceptions import VerifyMismatchError
 
 from bank_api.api.error_handler import InvalidCredentials, UserNotFound
 from bank_api.services.user_services import CheckViolation, UserServices
@@ -31,12 +32,7 @@ def test_get_info_value_error():
     user_service = UserServices(user_repo)
     user_repo.get_user_info.return_value = None
     with pytest.raises(UserNotFound, match="User not found."):
-        user_service.get_info(conn, 1) == {
-            "user_id": "1",
-            "name": "John",
-            "email": "text@example.com",
-            "role": "user",
-        }
+        user_service.get_info(conn, 1)
 
 
 def test_create_user_wrong_passw():
@@ -73,7 +69,7 @@ def test_login_new_hash():
     with (
         patch.object(PasswordHasher, "verify"),
         patch.object(PasswordHasher, "check_needs_rehash", return_value=True),
-        patch.object(PasswordHasher, "hash", return_value="new_hash") as mock_hash,
+        patch.object(PasswordHasher, "hash", return_value="new_hash"),
     ):
         result = user_service.login_auth(conn, "Jx@test.com", "ads2aw13")
     assert result == user_repo.get_login.return_value
@@ -85,8 +81,7 @@ def test_login_invalid_verify():
     user_service = UserServices(user_repo)
     user_repo.get_login.return_value = {"password": "some_hashed_password"}
 
-    with patch.object(PasswordHasher, "verify", side_effect=Exception):
-        with pytest.raises(InvalidCredentials, match="Invalid email or password."):
+    with patch.object(PasswordHasher, "verify", side_effect=VerifyMismatchError), pytest.raises(InvalidCredentials, match="Invalid email or password."):
             user_service.login_auth(conn, "josh@test.com", "wrong_password")
 
 
