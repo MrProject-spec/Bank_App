@@ -78,3 +78,16 @@ class UserRepository:
                 (user_id_to_delete,),
             )
             return cur.fetchone() is not None
+
+    def is_active(self, conn, user_id) -> bool:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT deleted_at
+                FROM users
+                WHERE user_id = %s
+                    and deleted_at is NULL
+                """,
+                (user_id,)
+            )
+            return cur.fetchone() is not None
