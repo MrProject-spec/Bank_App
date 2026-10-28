@@ -1,19 +1,29 @@
+import pytest
+
 from bank_api.dependencies import get_pool
 from integration.helpers import get_user_repo, make_account, make_user
 
 user_repo = get_user_repo()
 
+@pytest.mark.parametrize(
+    "password, name, email",
+    [
+        ("secure-password-123", "John", "john@example.com"),
+        ("another-password-456", "Jane", "jane@example.com"),
+        ("third-password-789", "Alex", "alex@example.com"),
+    ],       
+)
 
-def test_get_user_info_valid():
+def test_get_user_info_valid(password, name, email):
     pool = get_pool()
     with pool.connection() as conn:
-        user_id = make_user(conn, "placeholder-hash", "filler", "filler@test.com")
-        account_id = make_account(conn, user_id)
-        r = user_repo.get_user_info(conn, account_id)
+        user_id = make_user(conn, password, name, email)
+        make_account(conn, user_id)
+        r = user_repo.get_user_info(conn, user_id)
     assert r == {
-        "user_id": 1,
-        "name": "filler",
-        "email": "filler@test.com",
+        "user_id": user_id,
+        "name": name,
+        "email": email,
         "role": "user",
     }
 
@@ -29,8 +39,7 @@ def test_get_role_valid():
     pool = get_pool()
     with pool.connection() as conn:
         user_id = make_user(conn, "placeholder-hash", "filler", "filler@test.com")
-        account_id = make_account(conn, user_id)
-        r = user_repo.get_role(conn, account_id)
+        r = user_repo.get_role(conn, user_id)
     assert r["role"] == "user"
 
 
