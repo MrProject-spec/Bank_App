@@ -14,21 +14,6 @@ from integration.helpers import make_account, make_user
 user_repo = UserRepository()
 account_repo = AccountRepository()
 
-
-def _make_user(conn, hashed_password, name, email) -> int:
-    user_repo.create_user(conn, hashed_password, name, email)
-    return conn.execute(
-        "SELECT user_id FROM users WHERE email = %s", (email,)
-    ).fetchone()[0]
-
-
-def _make_account(conn, user_id, currency="EUR") -> int:
-    account_repo.create_account(conn, "Personal", currency, user_id)
-    return conn.execute(
-        "SELECT max(account_id) FROM accounts WHERE user_id = %s", (user_id,)
-    ).fetchone()[0]
-
-
 def test_deposit_balance_valid(pool):
     with pool.connection() as conn:
         user_id = make_user(conn, "placeholder-hash", "filler", "filler@test.com")
@@ -40,7 +25,6 @@ def test_deposit_balance_valid(pool):
         assert row is not None
         balance = row[0]
     assert balance == Decimal(10)
-
 
 def test_deposit_balance_acc_not_found(pool):
     with pool.connection() as conn:
