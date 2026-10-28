@@ -9,14 +9,24 @@ import pytest
 from fastapi.testclient import TestClient
 
 import bank_api
-from bank_api.dependencies import pool
 from bank_api.main import bank_app
 
 SCHEMA = Path(bank_api.__file__).parent / "db" / "schema.sql"
 
 
+@pytest.fixture(scope="session", autouse=True)
+def app_lifespan():
+    with TestClient(bank_app):
+        yield
+
+
+@pytest.fixture(scope="session")
+def pool(app_lifespan):
+    return bank_app.state.pool
+
+
 @pytest.fixture(scope="session", autouse=True)  # this will automaticaly run
-def only_test_database():
+def only_test_database(pool):
     with pool.connection() as conn:
         row = conn.execute("SELECT current_database()").fetchone()
         assert row is not None
@@ -25,7 +35,7 @@ def only_test_database():
 
 
 @pytest.fixture(scope="session", autouse=True)
-def create_schema(only_test_database):
+def create_schema(only_test_database, pool):
     with pool.connection() as conn:
         conn.execute(SCHEMA.read_text())  # type: ignore[arg-type]
 
@@ -38,7 +48,7 @@ def reset_limiter():
 
 
 @pytest.fixture(autouse=True)
-def clean_tables(create_schema):
+def clean_tables(create_schema, pool):
     with pool.connection() as conn:
         conn.execute("TRUNCATE users, accounts, transactions RESTART IDENTITY CASCADE")
 

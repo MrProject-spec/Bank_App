@@ -34,8 +34,7 @@ def get_accounts(
     account_service=Depends(get_account_service),
 ):
     with pool.connection() as conn:
-        accounts = account_service.get_accounts(conn, authenticated_user_id)
-    return accounts
+        return account_service.get_accounts(conn, authenticated_user_id)
 
 
 class CreateAccount(BaseModel):

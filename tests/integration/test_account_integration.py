@@ -7,7 +7,7 @@ os.environ["REDIS_URL"] = "memory://"
 
 from bank_api.api.error_handler import EmailAlreadyRegistered
 from bank_api.api.user_routes import CreateUser
-from bank_api.dependencies import get_pool, user_service
+from bank_api.dependencies import user_service
 from bank_api.main import bank_app
 from integration.helpers import get_account_id, set_balance
 
@@ -53,10 +53,9 @@ def test_register_duplicate_email_returns_409(make_client):
     assert response.json()["detail"] == "Email already registered."
 
 
-def test_duplicate_email_in_service_layer_value_error(make_client):
+def test_duplicate_email_in_service_layer_value_error(make_client, pool):
     make_client(email="john@example.com", password="password123")
     user = CreateUser(name="Miiimi", email="john@example.com", password="123456789")
-    pool = get_pool()
     with (
         pytest.raises(EmailAlreadyRegistered, match="Email already registered"),
         pool.connection() as conn,

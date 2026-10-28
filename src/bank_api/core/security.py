@@ -15,10 +15,8 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
 
 def get_token_user_id(
-        request: Request, 
-        pool=Depends(get_pool),
-        user_service=Depends(get_user_service)
-        ):
+    request: Request, pool=Depends(get_pool), user_service=Depends(get_user_service)
+):
     requested_token = request.cookies.get("jwt_token")
     if not requested_token:
         raise HTTPException(status_code=401, detail="Authentication required.")
@@ -50,7 +48,7 @@ def get_auth_role(
     pool=Depends(get_pool),
     user_service=Depends(get_user_service),
     authenticated_user_id: int = Depends(get_token_user_id),
-    ) -> str:
+) -> str:
 
     try:
         with pool.connection() as conn:

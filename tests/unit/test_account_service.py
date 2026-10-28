@@ -23,14 +23,6 @@ def test_get_balance_value_error():
         service.get_balance(None, 1, 20)
 
 
-def test_get_account_value_error():
-    account_repo = MagicMock()
-    account_repo.get_accounts.return_value = None
-    service = AccountServices(account_repo)
-    with pytest.raises(AccountNotFound, match="Accounts not found."):
-        service.get_accounts(None, 1)
-
-
 def test_get_deposite_return_value_error():
     account_repo = MagicMock()
     service = AccountServices(account_repo)

@@ -1,21 +1,15 @@
+from fastapi import Request
 from psycopg_pool import ConnectionPool
 from redis import Redis
-from redis.backoff import NoBackoff
-from redis.retry import Retry
 
-from .config import load_config, load_redis_config
-from .db.database import create_pool
 from .repositories.account_repository import AccountRepository
 from .repositories.users_repository import UserRepository
 from .services.account_services import AccountServices
 from .services.user_services import UserServices
 
-config = load_config()
-pool = create_pool(config)
 
-
-def get_pool() -> ConnectionPool:
-    return pool
+def get_pool(request: Request) -> ConnectionPool:
+    return request.app.state.pool
 
 
 user_repo = UserRepository()
@@ -34,16 +28,5 @@ def get_account_service():
     return account_service
 
 
-redis_config = load_redis_config()
-redis_client = Redis(
-    host=redis_config["redis_host"],
-    port=int(redis_config["redis_port"]),
-    db=0,
-    socket_connect_timeout=2,
-    socket_timeout=2,
-    retry=Retry(NoBackoff(), 0),
-)
-
-
-def get_redis() -> Redis:
-    return redis_client
+def get_redis(request: Request) -> Redis:
+    return request.app.state.redis_client

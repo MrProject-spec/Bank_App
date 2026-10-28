@@ -14,10 +14,7 @@ class AccountServices:
         return row["balance"]
 
     def get_accounts(self, conn, authenticated_user_id):
-        row = self.account_repo.get_accounts(conn, authenticated_user_id)
-        if row is None:
-            raise AccountNotFound("Accounts not found.")
-        return row
+        return self.account_repo.get_accounts(conn, authenticated_user_id)
 
     def create_account(
         self, conn, account_account_name, account_currency, authenticated_user_id
