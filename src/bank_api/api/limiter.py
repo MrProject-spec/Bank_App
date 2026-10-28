@@ -5,7 +5,9 @@ from slowapi.util import get_remote_address
 
 from ..config import load_redis_config
 
-limiter = Limiter(key_func=get_remote_address, storage_uri=load_redis_config()["redis_url"])
+limiter = Limiter(
+    key_func=get_remote_address, storage_uri=load_redis_config()["redis_url"]
+)
 
 
 def setup_limiter(bank_app: FastAPI) -> None:

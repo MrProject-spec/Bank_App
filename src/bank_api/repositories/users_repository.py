@@ -88,6 +88,6 @@ class UserRepository:
                 WHERE user_id = %s
                     and deleted_at is NULL
                 """,
-                (user_id,)
+                (user_id,),
             )
             return cur.fetchone() is not None
