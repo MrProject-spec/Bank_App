@@ -24,9 +24,12 @@ def test_get_token_user_id_valid():
     user_service = MagicMock()
     user_service.is_active.return_value = True
 
-    result = get_token_user_id(cast(Request, request), pool=MagicMock(), user_service=user_service)
+    result = get_token_user_id(
+        cast(Request, request), pool=MagicMock(), user_service=user_service
+    )
     assert result == 1
     user_service.is_active.assert_called_once()
+
 
 def test_auth_required():
     request = SimpleNamespace(cookies={"jwt_token": None})
@@ -69,7 +72,9 @@ def test_token_without_user_id_returns_401():
 def test_get_role_returns_role():
     user_service = MagicMock()
     user_service.get_role.return_value = "admin"
-    role = get_auth_role(authenticated_user_id=7, pool=MagicMock(), user_service=user_service)
+    role = get_auth_role(
+        authenticated_user_id=7, pool=MagicMock(), user_service=user_service
+    )
     assert role == "admin"
     assert user_service.get_role.call_args.args[1] == 7
 

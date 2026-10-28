@@ -11,7 +11,6 @@ from fastapi.testclient import TestClient
 import bank_api
 from bank_api.main import bank_app
 
-
 SCHEMA = Path(bank_api.__file__).parent / "db" / "schema.sql"
 
 
@@ -20,9 +19,11 @@ def app_lifespan():
     with TestClient(bank_app):
         yield
 
+
 @pytest.fixture(scope="session")
 def pool(app_lifespan):
     return bank_app.state.pool
+
 
 @pytest.fixture(scope="session", autouse=True)  # this will automaticaly run
 def only_test_database(pool):

@@ -1,9 +1,9 @@
 import pytest
 
-from bank_api.dependencies import get_pool
 from integration.helpers import get_user_repo, make_account, make_user
 
 user_repo = get_user_repo()
+
 
 @pytest.mark.parametrize(
     "password, name, email",
@@ -11,9 +11,8 @@ user_repo = get_user_repo()
         ("secure-password-123", "John", "john@example.com"),
         ("another-password-456", "Jane", "jane@example.com"),
         ("third-password-789", "Alex", "alex@example.com"),
-    ],       
+    ],
 )
-
 def test_get_user_info_valid(password, name, email, pool):
     with pool.connection() as conn:
         user_id = make_user(conn, password, name, email)

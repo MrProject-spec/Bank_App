@@ -7,7 +7,7 @@ os.environ["REDIS_URL"] = "memory://"
 
 from bank_api.api.error_handler import EmailAlreadyRegistered
 from bank_api.api.user_routes import CreateUser
-from bank_api.dependencies import get_pool, user_service
+from bank_api.dependencies import user_service
 from bank_api.main import bank_app
 from integration.helpers import get_account_id, set_balance
 

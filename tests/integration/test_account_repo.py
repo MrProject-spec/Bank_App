@@ -1,17 +1,15 @@
 from decimal import Decimal
 
 import pytest
-from fastapi import Request
 
 from bank_api.api.error_handler import (
     AccountNotFound,
     InsufficientFunds,
     InvalidTransfere,
 )
-from bank_api.dependencies import get_pool
 from bank_api.repositories.account_repository import AccountRepository
 from bank_api.repositories.users_repository import UserRepository
-from integration.helpers import make_user, make_account
+from integration.helpers import make_account, make_user
 
 user_repo = UserRepository()
 account_repo = AccountRepository()
@@ -86,9 +84,7 @@ def test_withdraw_failed_execute_insufficient_funds(pool):
 
 def test_transfer_from_to_valit(pool):
     with pool.connection() as conn:
-        user_id_first = make_user(
-            conn, "placeholder-hash", "filler", "filler@test.com"
-        )
+        user_id_first = make_user(conn, "placeholder-hash", "filler", "filler@test.com")
         user_id_second = make_user(
             conn, "placeholder-hash", "filler2", "filler2@test.com"
         )
@@ -108,22 +104,16 @@ def test_transfer_from_to_valit(pool):
 
 def test_transfer_from_to_acc_not_found(pool):
     with pool.connection() as conn:
-        user_id_first = make_user(
-            conn, "placeholder-hash", "filler", "filler@test.com"
-        )
+        user_id_first = make_user(conn, "placeholder-hash", "filler", "filler@test.com")
         account_id_first = make_account(conn, user_id_first)
         account_repo.deposit_balance(conn, account_id_first, Decimal(10), user_id_first)
         with pytest.raises(AccountNotFound, match="One or both accounts do not exist."):
-            account_repo.transfer_from_to(
-                conn, 5, account_id_first, 2, user_id_first
-            )
+            account_repo.transfer_from_to(conn, 5, account_id_first, 2, user_id_first)
 
 
 def test_transfer_from_to_differenct_curr(pool):
     with pool.connection() as conn:
-        user_id_first = make_user(
-            conn, "placeholder-hash", "filler", "filler@test.com"
-        )
+        user_id_first = make_user(conn, "placeholder-hash", "filler", "filler@test.com")
         user_id_second = make_user(
             conn, "placeholder-hash", "filler2", "filler2@test.com"
         )
@@ -140,9 +130,7 @@ def test_transfer_from_to_differenct_curr(pool):
 
 def test_transfer_from_to_insuficient_funs(pool):
     with pool.connection() as conn:
-        user_id_first = make_user(
-            conn, "placeholder-hash", "filler", "filler@test.com"
-        )
+        user_id_first = make_user(conn, "placeholder-hash", "filler", "filler@test.com")
         user_id_second = make_user(
             conn, "placeholder-hash", "filler2", "filler2@test.com"
         )
