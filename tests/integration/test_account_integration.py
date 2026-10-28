@@ -53,10 +53,9 @@ def test_register_duplicate_email_returns_409(make_client):
     assert response.json()["detail"] == "Email already registered."
 
 
-def test_duplicate_email_in_service_layer_value_error(make_client):
+def test_duplicate_email_in_service_layer_value_error(make_client, pool):
     make_client(email="john@example.com", password="password123")
     user = CreateUser(name="Miiimi", email="john@example.com", password="123456789")
-    pool = get_pool()
     with (
         pytest.raises(EmailAlreadyRegistered, match="Email already registered"),
         pool.connection() as conn,
