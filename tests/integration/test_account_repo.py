@@ -1,6 +1,7 @@
 from decimal import Decimal
 
 import pytest
+from fastapi import Request
 
 from bank_api.api.error_handler import (
     AccountNotFound,
@@ -30,8 +31,7 @@ def _make_account(conn, user_id, currency="EUR") -> int:
     ).fetchone()[0]
 
 
-def test_deposit_balance_valid():
-    pool = get_pool()
+def test_deposit_balance_valid(pool):
     with pool.connection() as conn:
         user_id = make_user(conn, "placeholder-hash", "filler", "filler@test.com")
         account_id = make_account(conn, user_id)
@@ -44,16 +44,14 @@ def test_deposit_balance_valid():
     assert balance == Decimal(10)
 
 
-def test_deposit_balance_acc_not_found():
-    pool = get_pool()
+def test_deposit_balance_acc_not_found(pool):
     with pool.connection() as conn:
         user_id = make_user(conn, "placeholder-hash", "filler", "filler@test.com")
         with pytest.raises(AccountNotFound, match="Account not found."):
             account_repo.deposit_balance(conn, 12, Decimal(10), user_id)
 
 
-def test_withdraw_balance_valid():
-    pool = get_pool()
+def test_withdraw_balance_valid(pool):
     with pool.connection() as conn:
         user_id = make_user(conn, "placeholder-hash", "filler", "filler@test.com")
         account_id = make_account(conn, user_id)
@@ -68,8 +66,7 @@ def test_withdraw_balance_valid():
     assert balance == Decimal("5.0")
 
 
-def test_withdraw_failed_execute_account_not_found():
-    pool = get_pool()
+def test_withdraw_failed_execute_account_not_found(pool):
     with pool.connection() as conn:
         user_id = make_user(conn, "placeholder-hash", "filler", "filler@test.com")
         account_id = make_account(conn, user_id)
@@ -78,8 +75,7 @@ def test_withdraw_failed_execute_account_not_found():
             account_repo.withdraw_balance(conn, 12, Decimal(100), user_id)
 
 
-def test_withdraw_failed_execute_insufficient_funds():
-    pool = get_pool()
+def test_withdraw_failed_execute_insufficient_funds(pool):
     with pool.connection() as conn:
         user_id = make_user(conn, "placeholder-hash", "filler", "filler@test.com")
         account_id = make_account(conn, user_id)
@@ -88,8 +84,7 @@ def test_withdraw_failed_execute_insufficient_funds():
             account_repo.withdraw_balance(conn, user_id, Decimal(100), user_id)
 
 
-def test_transfer_from_to_valit():
-    pool = get_pool()
+def test_transfer_from_to_valit(pool):
     with pool.connection() as conn:
         user_id_first = make_user(
             conn, "placeholder-hash", "filler", "filler@test.com"
@@ -111,8 +106,7 @@ def test_transfer_from_to_valit():
     assert balance_of_second == 5.0
 
 
-def test_transfer_from_to_acc_not_found():
-    pool = get_pool()
+def test_transfer_from_to_acc_not_found(pool):
     with pool.connection() as conn:
         user_id_first = make_user(
             conn, "placeholder-hash", "filler", "filler@test.com"
@@ -125,8 +119,7 @@ def test_transfer_from_to_acc_not_found():
             )
 
 
-def test_transfer_from_to_differenct_curr():
-    pool = get_pool()
+def test_transfer_from_to_differenct_curr(pool):
     with pool.connection() as conn:
         user_id_first = make_user(
             conn, "placeholder-hash", "filler", "filler@test.com"
@@ -145,8 +138,7 @@ def test_transfer_from_to_differenct_curr():
             )
 
 
-def test_transfer_from_to_insuficient_funs():
-    pool = get_pool()
+def test_transfer_from_to_insuficient_funs(pool):
     with pool.connection() as conn:
         user_id_first = make_user(
             conn, "placeholder-hash", "filler", "filler@test.com"
