@@ -1,4 +1,4 @@
-name: Docker Image CI
+name: Tests
 
 on:
   push:
@@ -8,11 +8,21 @@ on:
 
 jobs:
 
-  build:
-
+  test:
     runs-on: ubuntu-latest
-
+    name: Lint, type-check and test
     steps:
-    - uses: actions/checkout@v4
-    - name: Build the Docker image
-      run: docker build . --file Dockerfile --tag my-image-name:$(date +%s)
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build test image
+        run: docker compose --build tests
+        
+      - name: Ruff lint
+        run: docker compose run --rm --no-deps tests /venv/bin/ruff check .
+
+      - name: Pyright
+        run: docker compose run --rm --no-deps tests /venv/bin/pyright
+
+      - name: Run tests
+        run: docker compose run --rm tests
