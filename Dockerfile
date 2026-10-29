@@ -11,6 +11,7 @@ WORKDIR /bank_api
 # Configure uv to use the virtual environment
 ENV UV_PROJECT_ENVIRONMENT=/venv
 ENV PYTHONPATH=/bank_api/src
+ENV PATH="/venv/bin:$PATH"
 # Copy dependency definitions first for better Docker caching
 COPY pyproject.toml uv.lock ./
 
@@ -19,6 +20,9 @@ RUN uv sync --frozen --no-install-project
 
 # Copy application source directly from your computer
 COPY . .
+
+# Windows files can show up as executable in the container, which triggers ruff EXE002, so we need to remove bits which are set when copying
+RUN find . -name "*.py" -exec chmod -x {} +
 
 # Expose the port that the application listens on.
 EXPOSE 8000
@@ -33,7 +37,7 @@ WORKDIR /bank_api
 ENV UV_PROJECT_ENVIRONMENT=/venv
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project --no-dev
-COPY . .
+COPY src ./src
 
 # Final stage: minimal runtime image
 FROM dhi.io/python:3.13 AS production

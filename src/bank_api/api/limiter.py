@@ -9,6 +9,10 @@ limiter = Limiter(
     key_func=get_remote_address, storage_uri=load_redis_config()["redis_url"]
 )
 
+local_limiter = Limiter(
+    key_func=get_remote_address, storage_uri="memory://"
+)
+
 
 def setup_limiter(bank_app: FastAPI) -> None:
     bank_app.state.limiter = limiter
