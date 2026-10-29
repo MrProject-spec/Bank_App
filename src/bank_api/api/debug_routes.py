@@ -9,7 +9,7 @@ from bank_api.api.error_handler import (
     ServiceUnavailable,
     TableNotFound,
 )
-from bank_api.api.limiter import limiter
+from bank_api.api.limiter import local_limiter
 from bank_api.core.security import get_token_user_id, require_admin
 from bank_api.dependencies import get_pool, get_user_service
 
@@ -60,7 +60,7 @@ def status_db(pool=Depends(get_pool)):
 
 
 @router.get("/health")
-@limiter.limit("20/minute")
+@local_limiter.limit("20/minute")
 def health_check(
     request: Request, pool=Depends(get_pool), redis_client: Redis = Depends(get_redis)
 ):
