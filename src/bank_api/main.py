@@ -23,12 +23,12 @@ def main():
 
 # When testing, have both db create and db set
 @asynccontextmanager
-async def my_startup(bank_app: FastAPI):
+async def my_startup(app: FastAPI):
     # START UP / when cleaning and reseting db
     config = load_config()
-    bank_app.state.pool = create_pool(config)
+    app.state.pool = create_pool(config)
     redis_config = load_redis_config()
-    bank_app.state.redis_client = Redis(
+    app.state.redis_client = Redis(
         host=redis_config["redis_host"],
         port=int(redis_config["redis_port"]),
         db=0,
@@ -36,11 +36,13 @@ async def my_startup(bank_app: FastAPI):
         socket_timeout=2,
         retry=Retry(NoBackoff(), 0),
     )
-    yield
-    # SHUTDOWN
-    bank_app.state.pool.close()
-    bank_app.state.redis_client.close()
-    print("Application is shutting down.")
+    try:
+        yield
+    finally:
+        # SHUTDOWN
+        app.state.pool.close()
+        app.state.redis_client.close()
+        print("Application is shutting down.")
 
 
 bank_app = FastAPI(lifespan=my_startup)

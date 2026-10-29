@@ -51,6 +51,7 @@ services:
       retries: 10
 
   tests:
+    profiles: ["dev"]
     build:
       context: .
       target: builder
@@ -62,5 +63,23 @@ services:
         condition: service_healthy
       db:
         condition: service_healthy
+
+  ruff:
+    profiles: ["dev"]
+    build:
+      context: .
+      target: builder
+    command: ruff check .
+    environment:
+      <<: *app-environment
+  pyright:
+    profiles: ["dev"]
+    build:
+      context: .
+      target: builder
+    command: pyright
+    environment:
+      <<: *app-environment
+
 volumes:
   db-data:
