@@ -1,13 +1,17 @@
 name: Tests
 
 on:
-  push:
-    branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
 
-jobs:
+# this var needs to be set bc git actions: fresh machine,doesn't automatically have local environment or configuration files
+env:
+  DB_NAME: bank_api_test
+  DB_USER: postgres
+  DB_PASSWORD: ci-only-password
+  JWT_SECRET_KEY: ci-only-secret-key-1234567890abcdef
 
+jobs:
   test:
     runs-on: ubuntu-latest
     name: Lint, type-check and test
@@ -15,14 +19,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Build test image
-        run: docker compose --build tests
+      - name: Build dev image
+        run: docker compose --profile dev build ruff pyright tests
         
       - name: Ruff lint
-        run: docker compose run --rm --no-deps tests /venv/bin/ruff check .
+        run: docker compose --profile dev run --rm --no-deps ruff
 
       - name: Pyright
-        run: docker compose run --rm --no-deps tests /venv/bin/pyright
+        run: docker compose --profile dev run --rm --no-deps pyright
 
       - name: Run tests
-        run: docker compose run --rm tests
+        run: docker compose --profile dev run --rm tests
+      
+      - name: Check production image builds
+        run: docker compose build server
