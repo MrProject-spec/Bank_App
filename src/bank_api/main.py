@@ -14,19 +14,20 @@ from bank_api.api.limiter import setup_limiter
 from bank_api.api.user_routes import router as user_router
 
 from .config import load_config, load_redis_config
-from .db.database import create_pool
+from .db.database import create_pool, create_sqla_engine
 
 
 def main():
     uvicorn.run("bank_api.main:bank_app", reload=False)
 
 
-# When testing, have both db create and db set
 @asynccontextmanager
 async def my_startup(app: FastAPI):
     # START UP / when cleaning and reseting db
     config = load_config()
     app.state.pool = create_pool(config)
+    app.state.engine = create_sqla_engine(app.state.pool)
+
     redis_config = load_redis_config()
     app.state.redis_client = Redis(
         host=redis_config["redis_host"],
@@ -42,6 +43,7 @@ async def my_startup(app: FastAPI):
         # SHUTDOWN
         app.state.pool.close()
         app.state.redis_client.close()
+        app.state.engine.dispose()
         print("Application is shutting down.")
 
 
