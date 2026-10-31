@@ -1,10 +1,10 @@
 import psycopg
-
-from sqlalchemy import text
-
 from fastapi import APIRouter, Depends, Request
+from psycopg_pool import PoolTimeout
 from redis import Redis
 from redis.exceptions import RedisError
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from bank_api.api.error_handler import (
     DatabaseNotRunning,
@@ -14,7 +14,7 @@ from bank_api.api.error_handler import (
 )
 from bank_api.api.limiter import local_limiter
 from bank_api.core.security import get_token_user_id, require_admin
-from bank_api.dependencies import get_pool, get_user_service, get_sqlengine
+from bank_api.dependencies import get_pool, get_sqlengine, get_user_service
 
 from ..dependencies import get_redis
 
@@ -53,12 +53,12 @@ def deactivate_user(
 
 
 @router.get("/db/health", dependencies=[Depends(require_admin)])
-def status_db(pool=Depends(get_pool)):
+def status_db( sqlpool = Depends(get_sqlengine)):
     try:
-        with pool.connection() as conn:
-            conn.execute("SELECT 1")
+        with sqlpool.connection() as conn:
+             conn.scalar(text("SELECT 1"))
         return {"status": "ok", "database": "connected"}
-    except psycopg.Error:
+    except (SQLAlchemyError, psycopg.Error, PoolTimeout):
         raise DatabaseNotRunning({"status": "error", "database": "unavailable"})
 
 
@@ -72,9 +72,9 @@ def health_check(
     # PSQL check
     try:
         with sqlpool.connect() as conn:
-            conn.scalar(text("SELECT 1"))
+            conn.scalar(text("SELECT 1")) # scalar instead of execute b c only one value is needed
         checks["database"] = "ok"
-    except psycopg.Error:
+    except  (SQLAlchemyError, psycopg.Error, PoolTimeout):
         checks["database"] = "error"
 
     # REDIS check
