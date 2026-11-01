@@ -11,6 +11,20 @@ from .services.user_services import UserServices
 def get_pool(request: Request) -> ConnectionPool:
     return request.app.state.pool
 
+def get_sqlengine(request: Request): 
+    return request.app.state.engine
+
+
+def get_session(request: Request):
+    session = request.app.state.session_factory
+    try:
+        yield session 
+    except Exception:
+        session.rollback()
+        raise
+    finally:
+        session.close() 
+
 
 user_repo = UserRepository()
 user_service = UserServices(user_repo)
