@@ -1,14 +1,15 @@
 from datetime import datetime
 from decimal import Decimal
+
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
     DateTime,
+    ForeignKey,
     Identity,
+    Numeric,
     String,
     func,
-    Numeric,
-    ForeignKey
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
