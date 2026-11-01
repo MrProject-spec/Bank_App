@@ -1,9 +1,8 @@
 from psycopg import Connection
 from psycopg.rows import TupleRow
 from psycopg_pool import ConnectionPool
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import URL, Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
-from sqlalchemy.pool import NullPool
 
 
 def create_pool(config) -> ConnectionPool[Connection[TupleRow]]:
@@ -19,11 +18,21 @@ def create_pool(config) -> ConnectionPool[Connection[TupleRow]]:
     )
 
 
-def create_sqla_engine(pool) -> Engine:
+def create_sqla_engine(config) -> Engine:
+    url = URL.create(   
+        drivername="postgresql+psycopg",
+        username=config["user"],
+        password=config["password"],
+        host=config["host"],
+        port=int(config["port"]),
+        database=config["dbname"],
+    )
     return create_engine(
-        url="postgresql+psycopg://", # rest is not need as pool.getconn carry info about db config
-        poolclass=NullPool,
-        creator=pool.getconn(timeout=2),
+        url,
+        pool_size=3,
+        max_overflow=2,
+        pool_timeout=2,
+        pool_pre_ping=True,
     )
 
 def create_sqla_session_factory(engine: Engine) -> sessionmaker[Session]:
