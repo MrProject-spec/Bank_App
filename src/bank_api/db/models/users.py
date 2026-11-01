@@ -18,11 +18,11 @@ from .base_model import Base
 class UsersDb(Base):
 
     __tablename__ = "users"
-    __table_args__ = CheckConstraint(
-        "role IN ('user', 'admin')", name= "check_user_role"    
+    __table_args__ = (
+        CheckConstraint("role IN ('user', 'admin')", name= "check_user_role"),
     )
 
-    user_id: Mapped[BigInteger] = mapped_column(Identity(), primary_key=True) # Identity is for not specifying Id yourself for new users
+    user_id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True) # Identity is for not specifying Id yourself for new users
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
     password: Mapped[str] = mapped_column(Text, nullable=False)

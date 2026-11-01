@@ -11,12 +11,12 @@ from .services.user_services import UserServices
 def get_pool(request: Request) -> ConnectionPool:
     return request.app.state.pool
 
-def get_sqlengine(request: Request): 
+def get_sqlengine(request: Request):
     return request.app.state.engine
 
 
 def get_session(request: Request):
-    session = request.app.state.session_factory
+    session = request.app.state.session_factory()
     try:
         yield session 
     except Exception:

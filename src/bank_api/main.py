@@ -26,7 +26,7 @@ async def my_startup(app: FastAPI):
     # START UP / when cleaning and reseting db
     config = load_config()
     app.state.pool = create_pool(config)
-    app.state.engine = create_sqla_engine(app.state.pool)
+    app.state.engine = create_sqla_engine(config)
     app.state.session_factory = create_sqla_session_factory(app.state.engine)
     redis_config = load_redis_config()
     app.state.redis_client = Redis(
