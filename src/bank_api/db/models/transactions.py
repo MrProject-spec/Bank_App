@@ -28,7 +28,7 @@ class TransactionDB(Base):
             """,
             name="check_transaction_type_accounts",
         ),
-        CheckConstraint("amount > 0", name="positive_amount")
+        CheckConstraint("amount > 0", name="positive_amount"),
     )
     transaction_id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True) # Identity is for not specifying Id yourself for new users
     from_account: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("accounts.account_id"))

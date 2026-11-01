@@ -24,7 +24,7 @@ class AccountsDB(Base):
     __table_args__ = (
         CheckConstraint("account_name IN ('Personal', 'Business','Savings')", name= "check_account_name"),
         CheckConstraint("currency IN ('JPY', 'EUR','USD', 'GBP')", name= "check_currency"),
-        CheckConstraint("balance >= 0", name="positive_balance")
+        CheckConstraint("balance >= 0", name="positive_balance"),
         )
 
     account_id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True) # Identity is for not specifying Id yourself for new users
