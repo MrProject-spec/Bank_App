@@ -3,8 +3,9 @@ from fastapi import APIRouter, Depends, Request
 from psycopg_pool import PoolTimeout
 from redis import Redis
 from redis.exceptions import RedisError
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from bank_api.api.error_handler import (
     DatabaseNotRunning,
@@ -14,28 +15,28 @@ from bank_api.api.error_handler import (
 )
 from bank_api.api.limiter import local_limiter
 from bank_api.core.security import get_token_user_id, require_admin
-from bank_api.dependencies import get_pool, get_sqlengine, get_user_service
-
-from ..dependencies import get_redis
+from bank_api.db.models.accounts import AccountsDB
+from bank_api.db.models.transactions import TransactionDB
+from bank_api.db.models.users import UsersDb
+from bank_api.dependencies import (
+    get_pool,
+    get_redis,
+    get_session,
+    get_sqlengine,
+    get_user_service,
+)
 
 router = APIRouter()
 
-ALLOWED_TABLES = {"users", "accounts"}
+ALLOWED_TABLES = {"users": UsersDb, "accounts": AccountsDB, "transactions": TransactionDB}
 
 
 @router.get("/api/table_info", dependencies=[Depends(require_admin)])
-def get_tables(info="users", pool=Depends(get_pool)):
-    if info not in ALLOWED_TABLES:
+def get_tables(info: str = "users", session: Session = Depends(get_session)):
+    model = ALLOWED_TABLES.get(info)
+    if model is None:
         raise TableNotFound("Table not found.")
-    with pool.connection() as conn, conn.cursor() as cur:
-        cur.execute(
-            f"""
-                SELECT *
-                FROM {info}
-                """
-        )
-        return cur.fetchall()
-
+    return session.execute(select(model.__table__)).mappings().all()
 
 @router.delete(
     "/api/user/deactivate", status_code=204, dependencies=[Depends(require_admin)]
