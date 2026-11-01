@@ -4,13 +4,8 @@ from psycopg_pool import PoolTimeout
 from redis import Redis
 from redis.exceptions import RedisError
 from sqlalchemy import select, text
-from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
-
-from bank_api.db.models.accounts import AccountsDB
-from bank_api.db.models.users import UsersDb
-from bank_api.db.models.transactions import TransactionDB
-
+from sqlalchemy.orm import Session
 
 from bank_api.api.error_handler import (
     DatabaseNotRunning,
@@ -20,9 +15,16 @@ from bank_api.api.error_handler import (
 )
 from bank_api.api.limiter import local_limiter
 from bank_api.core.security import get_token_user_id, require_admin
-from bank_api.dependencies import get_pool, get_sqlengine, get_user_service, get_session
-
-from bank_api.dependencies import get_redis
+from bank_api.db.models.accounts import AccountsDB
+from bank_api.db.models.transactions import TransactionDB
+from bank_api.db.models.users import UsersDb
+from bank_api.dependencies import (
+    get_pool,
+    get_redis,
+    get_session,
+    get_sqlengine,
+    get_user_service,
+)
 
 router = APIRouter()
 

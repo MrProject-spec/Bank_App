@@ -7,7 +7,13 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from bank_api.api.error_handler import UserNotFound
 from bank_api.core.security import get_token_user_id, require_admin
-from bank_api.dependencies import get_pool, get_redis, get_sqlengine, get_user_service, get_session
+from bank_api.dependencies import (
+    get_pool,
+    get_redis,
+    get_session,
+    get_sqlengine,
+    get_user_service,
+)
 from bank_api.main import bank_app
 
 
@@ -37,7 +43,7 @@ def client():
 
 
 def test_get_tables_valid(client):
-    test_client, _, cur, _, _, _, session, = client
+    test_client, _, _, _, _, _, session, = client
     rows = [{"user_id": 1, "name": "Miiimi", "email": "john@example.com"}]
     session.execute.return_value.mappings.return_value.all.return_value = rows
     r = test_client.get("/api/table_info")

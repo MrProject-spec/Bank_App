@@ -1,9 +1,8 @@
 from psycopg import Connection
 from psycopg.rows import TupleRow
 from psycopg_pool import ConnectionPool
-from sqlalchemy import Engine, create_engine, URL
+from sqlalchemy import URL, Engine, create_engine
 from sqlalchemy.orm import Session, sessionmaker
-from sqlalchemy.pool import NullPool
 
 
 def create_pool(config) -> ConnectionPool[Connection[TupleRow]]:
