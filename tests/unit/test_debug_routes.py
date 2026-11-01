@@ -1,16 +1,13 @@
 from unittest.mock import MagicMock
 
-import psycopg
 import pytest
 from fastapi.testclient import TestClient
 from redis import RedisError
-
 from sqlalchemy.exc import SQLAlchemyError
-from psycopg_pool import PoolTimeout 
 
 from bank_api.api.error_handler import UserNotFound
 from bank_api.core.security import get_token_user_id, require_admin
-from bank_api.dependencies import get_pool, get_redis, get_user_service, get_sqlengine
+from bank_api.dependencies import get_pool, get_redis, get_sqlengine, get_user_service
 from bank_api.main import bank_app
 
 

@@ -14,7 +14,7 @@ from bank_api.api.limiter import setup_limiter
 from bank_api.api.user_routes import router as user_router
 
 from .config import load_config, load_redis_config
-from .db.database import create_pool, create_sqla_engine
+from .db.database import create_pool, create_sqla_engine, create_sqla_session_factory
 
 
 def main():
@@ -27,7 +27,7 @@ async def my_startup(app: FastAPI):
     config = load_config()
     app.state.pool = create_pool(config)
     app.state.engine = create_sqla_engine(app.state.pool)
-
+    app.state.session_factory = create_sqla_session_factory(app.state.engine)
     redis_config = load_redis_config()
     app.state.redis_client = Redis(
         host=redis_config["redis_host"],
