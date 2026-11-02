@@ -1,6 +1,6 @@
 import pytest
 
-from integration.helpers import get_user_repo, make_account, make_user
+from integration.helpers import get_user_repo, make_account, make_user, make_user_sqla
 
 user_repo = get_user_repo()
 
@@ -39,11 +39,10 @@ def test_get_role_valid(pool):
     assert r["role"] == "user"
 
 
-def test_deactivate_user_valid(pool):
-    with pool.connection() as conn:
-        user_id = make_user(conn, "placeholder-hash", "filler", "filler@test.com")
-        r = user_repo.deactivate_user(user_id, conn)
-    assert r == True
+def test_deactivate_user_valid(session):
+    user_id = make_user_sqla(session, "placeholder-hash", "filler", "filler@test.com")
+    r = user_repo.soft_delete_user(user_id, session)
+    assert r is True
 
 
 def test_update_login(pool):

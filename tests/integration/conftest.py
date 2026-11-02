@@ -1,5 +1,7 @@
 import os
 from pathlib import Path
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
 os.environ["REDIS_URL"] = "memory://"
 os.environ["DB_NAME"] = "bank_api_test"
@@ -25,6 +27,18 @@ def pool(app_lifespan):
     return bank_app.state.pool
 
 
+@pytest.fixture(scope="session")
+def engine(app_lifespan):
+    return bank_app.state.engine
+
+@pytest.fixture
+def session(engine):
+    with Session(engine) as session:
+        yield session
+        session.rollback()
+
+
+
 @pytest.fixture(scope="session", autouse=True)  # this will automaticaly run
 def only_test_database(pool):
     with pool.connection() as conn:
@@ -48,9 +62,9 @@ def reset_limiter():
 
 
 @pytest.fixture(autouse=True)
-def clean_tables(create_schema, pool):
-    with pool.connection() as conn:
-        conn.execute("TRUNCATE users, accounts, transactions RESTART IDENTITY CASCADE")
+def clean_tables(create_schema, engine):
+    with engine.begin() as conn:  # begin() commits on exit
+        conn.execute(text("TRUNCATE users, accounts, transactions RESTART IDENTITY CASCADE"))
 
 
 @pytest.fixture

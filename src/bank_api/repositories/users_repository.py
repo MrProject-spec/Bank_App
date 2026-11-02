@@ -1,8 +1,8 @@
 from psycopg.rows import dict_row
-
 from sqlalchemy import func, update
 
 from bank_api.db.models.users import UsersDb
+
 
 class UserRepository:
     def get_user_info(self, conn, authenticated_user_id) -> dict:

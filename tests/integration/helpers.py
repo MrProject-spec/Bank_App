@@ -2,6 +2,8 @@ from bank_api.main import bank_app
 from bank_api.repositories.account_repository import AccountRepository
 from bank_api.repositories.users_repository import UserRepository
 
+from bank_api.db.models.users import UsersDb
+
 user_repo = UserRepository()
 account_repo = AccountRepository()
 
@@ -43,3 +45,15 @@ def make_account(conn, user_id, currency="EUR") -> int:
     return conn.execute(
         "SELECT max(account_id) FROM accounts WHERE user_id = %s", (user_id,)
     ).fetchone()[0]
+
+
+def make_user_sqla(session, password, name, email, role = "user") -> int:
+    user = UsersDb(
+        password = password,
+        name = name,
+        email = email,
+        role = role
+    )
+    session.add(user)
+    session.commit()
+    return user.user_id

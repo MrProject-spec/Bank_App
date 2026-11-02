@@ -19,7 +19,6 @@ from bank_api.db.models.accounts import AccountsDB
 from bank_api.db.models.transactions import TransactionDB
 from bank_api.db.models.users import UsersDb
 from bank_api.dependencies import (
-    get_pool,
     get_redis,
     get_session,
     get_sqlengine,
@@ -54,9 +53,9 @@ def soft_delete_user(
 
 # No session needed here as its for ORM work
 @router.get("/db/health", dependencies=[Depends(require_admin)])
-def status_db( sqlpool = Depends(get_sqlengine)):
+def status_db( sqlengine = Depends(get_sqlengine)):
     try:
-        with sqlpool.connect() as conn:
+        with sqlengine.connect() as conn:
              conn.scalar(text("SELECT 1"))
         return {"status": "ok", "database": "connected"}
     except (SQLAlchemyError, psycopg.Error, PoolTimeout): # This psy eeror can be romoved after full migration
@@ -80,7 +79,7 @@ def health_check(
 
     # REDIS check
     try:
-        redis_client.ping()
+        redis_client.ping() # This will always fail on local test if redis not installed
         checks["redis"] = "ok"
     except RedisError:
         checks["redis"] = "error"
