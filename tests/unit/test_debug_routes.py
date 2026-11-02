@@ -74,7 +74,7 @@ def test_delete_yourself_error(client):
 
 def test_delete_value_error(client):
     test_client, _, _, user_service, _, _, _ = client
-    user_service.deactivate_user.side_effect = UserNotFound(
+    user_service.soft_delete_user.side_effect = UserNotFound(
         "User to deactivate not found."
     )
 
@@ -93,8 +93,8 @@ def test_get_health(client):
 
 def test_get_health_error_unavailable_db(client):
     test_client, _, _, _, _, engine, _ = client
-    conn = engine.connection.return_value.__enter__.return_value
-    conn.scalar.side_effect = SQLAlchemyError("Database unavailable")
+    session = engine.connect.return_value.__enter__.return_value
+    session.scalar.side_effect = SQLAlchemyError("Database unavailable")
     r = test_client.get("/db/health")
     assert r.status_code == 503
     assert r.json()["detail"] == {"status": "error", "database": "unavailable"}

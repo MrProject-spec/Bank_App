@@ -5,9 +5,7 @@ from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
-
 from ..config import load_redis_config
-
 
 # sets up for local limiter tests
 if os.getenv("USE_REDIS", "true").lower() == "true":
