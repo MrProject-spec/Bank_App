@@ -1,6 +1,11 @@
 import pytest
 
-from integration.helpers import get_user_repo, make_account, make_user, make_user_sqla
+from integration.helpers import (
+    get_user_repo,
+    make_account_sqla,
+    make_user,
+    make_user_sqla,
+)
 
 user_repo = get_user_repo()
 
@@ -13,11 +18,10 @@ user_repo = get_user_repo()
         ("third-password-789", "Alex", "alex@example.com"),
     ],
 )
-def test_get_user_info_valid(password, name, email, pool):
-    with pool.connection() as conn:
-        user_id = make_user(conn, password, name, email)
-        make_account(conn, user_id)
-        r = user_repo.get_user_info(conn, user_id)
+def test_get_user_info_valid(password, name, email, session):
+    user_id = make_user_sqla(session, password, name, email)
+    make_account_sqla(session, user_id)
+    r = user_repo.get_user_info(session, user_id)
     assert r == {
         "user_id": user_id,
         "name": name,
