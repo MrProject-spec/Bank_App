@@ -28,14 +28,15 @@ from bank_api.dependencies import (
 router = APIRouter()
 
 ALLOWED_TABLES = {"users": UsersDb, "accounts": AccountsDB, "transactions": TransactionDB}
-
+HIDDEN_COL = {"password"}
 
 @router.get("/api/table_info", dependencies=[Depends(require_admin)])
 def get_tables(info: str = "users", session: Session = Depends(get_session)):
     model = ALLOWED_TABLES.get(info)
     if model is None:
         raise TableNotFound("Table not found.")
-    return session.execute(select(model.__table__)).mappings().all()
+    cols = [c for c in model.__table__.c if c.name not in HIDDEN_COL] # it will select all columns but not password column
+    return session.execute(select(*cols).limit(100)).mappings().all()
 
 
 @router.delete(
