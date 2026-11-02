@@ -110,15 +110,15 @@ def test_deact_valid():
     user_repo = MagicMock()
     conn = MagicMock()
     user_service = UserServices(user_repo)
-    user_repo.deactivate_user.return_value = True
-    user_service.deactivate_user(1, conn)
-    user_repo.deactivate_user.assert_called_once_with(1, conn)
+    user_repo.soft_delete_user.return_value = True
+    user_service.soft_delete_user(1, conn)
+    user_repo.soft_delete_user.assert_called_once_with(1, conn)
 
 
 def test_deact_value_error():
     user_repo = MagicMock()
     conn = MagicMock()
     user_service = UserServices(user_repo)
-    user_repo.deactivate_user.return_value = None
+    user_repo.soft_delete_user.return_value = None
     with pytest.raises(UserNotFound, match="User to deactivate not found."):
-        user_service.deactivate_user(1, conn)
+        user_service.soft_delete_user(1, conn)

@@ -28,7 +28,7 @@ jobs:
       - name: Pyright
         run: docker compose --profile dev run --rm --no-deps pyright
 
-      - name: Run tests
+      - name: Tests unit + integration
         run: docker compose --profile dev run --rm tests
       
       - name: Check production image builds
