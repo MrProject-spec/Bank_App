@@ -1,8 +1,7 @@
+from bank_api.db.models.users import UsersDb
 from bank_api.main import bank_app
 from bank_api.repositories.account_repository import AccountRepository
 from bank_api.repositories.users_repository import UserRepository
-
-from bank_api.db.models.users import UsersDb
 
 user_repo = UserRepository()
 account_repo = AccountRepository()
