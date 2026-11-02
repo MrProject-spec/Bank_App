@@ -1,5 +1,8 @@
 from psycopg.rows import dict_row
 
+from sqlalchemy import func, update
+
+from bank_api.db.models.users import UsersDb
 
 class UserRepository:
     def get_user_info(self, conn, authenticated_user_id) -> dict:
@@ -65,19 +68,15 @@ class UserRepository:
             )
             return cur.fetchone()
 
-    def deactivate_user(self, user_id_to_delete, conn) -> bool:
-        with conn.cursor() as cur:
-            cur.execute(
-                """
-                UPDATE users
-                SET deleted_at = NOW()
-                WHERE user_id = %s
-                    AND deleted_at IS NULL
-                RETURNING user_id
-                """,
-                (user_id_to_delete,),
-            )
-            return cur.fetchone() is not None
+    def soft_delete_user(self, user_id_to_delete, session) -> bool:
+        stmt = (
+            update(UsersDb)
+            .where(UsersDb.user_id == user_id_to_delete, UsersDb.deleted_at.is_(None))
+            .values(deleted_at=func.now())
+            .returning(UsersDb.user_id)
+        )
+        return session.execute(stmt).scalar_one_or_none() is not None
+    
 
     def is_active(self, conn, user_id) -> bool:
         with conn.cursor() as cur:
