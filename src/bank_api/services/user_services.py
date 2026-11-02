@@ -15,8 +15,8 @@ class UserServices:
     def __init__(self, user_repo):
         self.user_repo = user_repo
 
-    def get_info(self, conn, authenticated_user_id):
-        row = self.user_repo.get_user_info(conn, authenticated_user_id)
+    def get_info(self, session, authenticated_user_id):
+        row = self.user_repo.get_user_info(session, authenticated_user_id)
 
         if row is None:
             raise UserNotFound("User not found.")
