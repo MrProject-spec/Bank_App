@@ -59,8 +59,8 @@ class UserServices:
             raise UserNotFound("User not found.")
         return row["role"]
 
-    def deactivate_user(self, user_id_to_deactivate, conn):
-        deactivated = self.user_repo.deactivate_user(user_id_to_deactivate, conn)
+    def soft_delete_user(self, user_id_to_deactivate, session):
+        deactivated = self.user_repo.soft_delete_user(user_id_to_deactivate, session)
         if not deactivated:
             raise UserNotFound("User to deactivate not found.")
 

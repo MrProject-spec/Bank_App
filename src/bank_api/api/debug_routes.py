@@ -38,28 +38,28 @@ def get_tables(info: str = "users", session: Session = Depends(get_session)):
         raise TableNotFound("Table not found.")
     return session.execute(select(model.__table__)).mappings().all()
 
+
 @router.delete(
     "/api/user/deactivate", status_code=204, dependencies=[Depends(require_admin)]
 )
-def deactivate_user(
+def soft_delete_user(
     user_id_to_deactivate: int,
     admin_id: int = Depends(get_token_user_id),
-    pool=Depends(get_pool),
+    session=Depends(get_session),
     user_service=Depends(get_user_service),
 ):
     if user_id_to_deactivate == admin_id:
         raise InvalidCredentials("You cannot deactivate yourself.")
-    with pool.connection() as conn:
-        user_service.deactivate_user(user_id_to_deactivate, conn)
+    user_service.soft_delete_user(user_id_to_deactivate, session)
 
-
+# No session needed here as its for ORM work
 @router.get("/db/health", dependencies=[Depends(require_admin)])
 def status_db( sqlpool = Depends(get_sqlengine)):
     try:
-        with sqlpool.connection() as conn:
+        with sqlpool.connect() as conn:
              conn.scalar(text("SELECT 1"))
         return {"status": "ok", "database": "connected"}
-    except (SQLAlchemyError, psycopg.Error, PoolTimeout):
+    except (SQLAlchemyError, psycopg.Error, PoolTimeout): # This psy eeror can be romoved after full migration
         raise DatabaseNotRunning({"status": "error", "database": "unavailable"})
 
 

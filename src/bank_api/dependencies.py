@@ -19,6 +19,7 @@ def get_session(request: Request):
     session = request.app.state.session_factory()
     try:
         yield session 
+        session.commit()
     except Exception:
         session.rollback()
         raise
