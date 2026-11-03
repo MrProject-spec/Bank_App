@@ -1,32 +1,23 @@
 from psycopg.rows import dict_row
-from sqlalchemy import func, update
+from sqlalchemy import func, select, update
 
 from bank_api.db.models.users import UsersDb
 
 
 class UserRepository:
-    def get_user_info(self, conn, authenticated_user_id) -> dict:
-        with conn.cursor(row_factory=dict_row) as cur:
-            cur.execute(
-                """
-                SELECT user_id, name, email, role
-                FROM users
-                WHERE  user_id = %s
-                    AND deleted_at IS NULL
-                """,
-                (authenticated_user_id,),
+    def get_user_info(self, session, authenticated_user_id) -> dict | None:
+            stmt = (
+                select(UsersDb.user_id, UsersDb.name, UsersDb.email, UsersDb.role)
+                .where(UsersDb.user_id==authenticated_user_id, UsersDb.deleted_at.is_(None))
             )
-            return cur.fetchone()
+            return session.execute(stmt).mappings().one_or_none()
 
-    def create_user(self, conn, hashed_password, user_name, user_email) -> None:
-        with conn.cursor() as cur:
-            cur.execute(
-                """
-                INSERT INTO users (name, email, password)
-                VALUES (%s, %s, %s)
-                """,
-                (user_name, user_email, hashed_password),
-            )
+    def create_user(self, session, user_name, user_email, hashed_password) -> None:
+            user = UsersDb(name = user_name, password = hashed_password, email = user_email)
+            session.add(user)
+            session.flush()
+
+    
 
     def get_login(self, conn, email) -> dict | None:
         with conn.cursor(row_factory=dict_row) as cur:

@@ -5,7 +5,7 @@ from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 
 from bank_api.api.error_handler import InvalidCredentials, UserNotFound
-from bank_api.services.user_services import CheckViolation, UserServices
+from bank_api.services.user_services import UserServices
 
 
 def test_get_info_valid():
@@ -37,15 +37,15 @@ def test_get_info_value_error():
 
 def test_create_user_wrong_passw():
     user_repo = MagicMock()
-    conn = MagicMock()
+    session = MagicMock()
     user_service = UserServices(user_repo)
-    user_repo.create_user.side_effect = CheckViolation(
+    user_repo.create_user.side_effect = InvalidCredentials(
         "Password does not meet the requirements."
     )
     with pytest.raises(
         InvalidCredentials, match="Password does not meet the requirements."
     ):
-        user_service.create_user(conn, "josh", "x@test.com", "as3d2ad3qwe")
+        user_service.create_user(session, "josh", "x@test.com", "as3d2ad3qwe")
 
 
 def test_login_invalid_email():

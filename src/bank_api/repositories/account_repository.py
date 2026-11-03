@@ -1,10 +1,13 @@
 from psycopg.rows import dict_row
+from sqlalchemy import insert, select, update
 
 from bank_api.api.error_handler import (
     AccountNotFound,
     InsufficientFunds,
     InvalidTransfere,
 )
+from bank_api.db.models.accounts import AccountsDB
+from bank_api.db.models.transactions import TransactionDB
 
 
 class AccountRepository:
@@ -46,122 +49,101 @@ class AccountRepository:
             )
 
     def deposit_balance(
-        self, conn, account_id, amount_to_deposit, authenticated_user_id
+        self, session, account_id, amount_to_deposit, authenticated_user_id
     ) -> None:
-        with conn.cursor() as cur:
-            cur.execute(
-                """
-                    UPDATE accounts
-                    SET balance = balance + %s
-                    WHERE account_id =  %s
-                        AND user_id = %s
-                    """,
-                (amount_to_deposit, account_id, authenticated_user_id),
-            )
-            if cur.rowcount == 0:
-                raise AccountNotFound("Account not found.")
-            cur.execute(
-                """
-                    INSERT INTO transactions (from_account, to_account, transaction_type, amount)
-                    VALUES (NULL, %s, 'deposit', %s)
-                    """,
-                (account_id, amount_to_deposit),
-            )
+        stmt = (
+            update(AccountsDB)
+            .where(AccountsDB.account_id == account_id, AccountsDB.user_id == authenticated_user_id)
+            .values(balance = AccountsDB.balance + amount_to_deposit)
+        )
+        result = session.execute(stmt)
+        
+        if result.rowcount == 0:
+            raise AccountNotFound("Account not found.")
+        stmtt = (
+            insert(TransactionDB)
+            .values(from_account= None, to_account= account_id, transaction_type="deposit", amount = amount_to_deposit)
+        )
+        session.execute(stmtt)
+        
+
 
     def withdraw_balance(
-        self, conn, account_id, amount_to_withdraw, authenticated_user_id
+        self, session, account_id, amount_to_withdraw, authenticated_user_id
     ) -> None:
-        with conn.cursor() as cur:
-            cur.execute(
-                """
-                    UPDATE accounts
-                    SET balance = balance - %s
-                    WHERE account_id =  %s
-                        AND user_id = %s
-                        AND balance >= %s
-                    """,
-                (
-                    amount_to_withdraw,
-                    account_id,
-                    authenticated_user_id,
-                    amount_to_withdraw,
-                ),
-            )
-            if cur.rowcount == 0:
-                cur.execute(
-                    "SELECT 1 FROM accounts WHERE account_id = %s AND user_id = %s",
-                    (account_id, authenticated_user_id),
+        stmt = (
+            update(AccountsDB)
+            .where(AccountsDB.account_id == account_id, AccountsDB.user_id == authenticated_user_id, AccountsDB.balance >= amount_to_withdraw)
+            .values(balance = AccountsDB.balance - amount_to_withdraw)
+        )
+        result = session.execute(stmt)
+        if result.rowcount == 0:
+            exists = session.execute(
+                select(AccountsDB.account_id).where(
+                    AccountsDB.account_id == account_id,
+                    AccountsDB.user_id == authenticated_user_id,
                 )
-                if cur.fetchone() is None:
-                    raise AccountNotFound("Account not found.")
-                raise InsufficientFunds("Insufficient funds.")
-            cur.execute(
-                """
-                    INSERT INTO transactions (from_account, to_account, transaction_type, amount)
-                    VALUES (%s, NULL, 'withdrawal', %s)
-                    """,
-                (account_id, amount_to_withdraw),
-            )
+            ).first()
+            if exists is None:
+                raise AccountNotFound("Account not found.")
+            raise InsufficientFunds("Insufficient funds.")
+
+        stmtt = (
+            insert(TransactionDB)
+            .values(from_account= account_id, to_account= None, transaction_type="withdrawal", amount = amount_to_withdraw)    
+        )
+        session.execute(stmtt)
 
     def transfer_from_to(
         self,
-        conn,
+        session,
         transfer_amount,
         transfer_acc_from,
         transfer_acc_to,
         authenticated_user_id,
     ) -> None:
-        with conn.cursor() as cur:
-            cur.execute(
-                """
-                SELECT account_id, user_id, balance, currency
-                FROM accounts
-                WHERE account_id IN (%s, %s)
-                ORDER BY account_id
-                FOR UPDATE
-                """,
-                (transfer_acc_from, transfer_acc_to),
+
+        accounts = session.execute(
+            select(
+                AccountsDB.account_id,
+                AccountsDB.balance,
+                AccountsDB.user_id,
+                AccountsDB.currency
+                )
+            .where(AccountsDB.account_id.in_([transfer_acc_from, transfer_acc_to]))
+            .order_by(AccountsDB.account_id)
+            .with_for_update()
+        ).all()
+
+   
+        if len(accounts) != 2:
+            raise AccountNotFound("One or both accounts do not exist.")
+
+        
+        if accounts[0].currency != accounts[1].currency:
+            raise InvalidTransfere("Cannot transfer between different currencies.")
+
+        result = session.execute(
+            update(AccountsDB)
+            .where(
+                AccountsDB.account_id == transfer_acc_from,
+                AccountsDB.balance >= transfer_amount,
+                AccountsDB.user_id == authenticated_user_id,
             )
+            .values(balance=AccountsDB.balance - transfer_amount)
+        )
+      
+        if result.rowcount != 1:
+            raise InsufficientFunds("Insufficient funds.")
 
-            accounts = cur.fetchall()
-
-            if len(accounts) != 2:
-                raise AccountNotFound("One or both accounts do not exist.")
-
-            if accounts[0][3] != accounts[1][3]:
-                raise InvalidTransfere("Cannot transfer between different currencies.")
-
-            cur.execute(
-                """
-                UPDATE accounts
-                SET balance = balance - %s
-                WHERE account_id = %s
-                    AND balance >= %s
-                    AND user_id = %s
-                """,
-                (
-                    transfer_amount,
-                    transfer_acc_from,
-                    transfer_amount,
-                    authenticated_user_id,
-                ),
-            )
-            if cur.rowcount != 1:
-                raise InsufficientFunds("Insufficient funds.")
-
-            cur.execute(
-                """
-                UPDATE accounts
-                SET balance = balance + %s
-                WHERE account_id = %s
-                """,
-                (transfer_amount, transfer_acc_to),
-            )
-
-            cur.execute(
-                """
-                INSERT INTO transactions (from_account, to_account, transaction_type, amount)
-                VALUES (%s, %s, 'transfer', %s)
-                """,
-                (transfer_acc_from, transfer_acc_to, transfer_amount),
-            )
+        session.execute(
+            update(AccountsDB)
+            .where(AccountsDB.account_id == transfer_acc_to)
+            .values(balance=AccountsDB.balance + transfer_amount)
+        )
+        stmtt = (
+            insert(TransactionDB)
+            .values(from_account= transfer_acc_from, to_account= transfer_acc_to, transaction_type="transfer", amount = transfer_amount)    
+        )
+        
+        session.execute(stmtt)

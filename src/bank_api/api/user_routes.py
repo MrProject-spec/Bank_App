@@ -7,7 +7,7 @@ from bank_api.core.security import (
     create_access_token,
     get_token_user_id,
 )
-from bank_api.dependencies import get_pool, get_user_service
+from bank_api.dependencies import get_pool, get_session, get_user_service
 
 router = APIRouter()
 
@@ -17,12 +17,11 @@ router = APIRouter()
 def get_info(
     request: Request,
     authenticated_user_id: int = Depends(get_token_user_id),
-    pool=Depends(get_pool),
+    session=Depends(get_session),
     user_service=Depends(get_user_service),
 ):
-    with pool.connection() as conn:
-        user_info = user_service.get_info(conn, authenticated_user_id)
-    return user_info
+
+    return user_service.get_info(session, authenticated_user_id)
 
 
 class CreateUser(BaseModel):
@@ -36,13 +35,11 @@ class CreateUser(BaseModel):
 def create_user(
     request: Request,
     user: CreateUser,
-    pool=Depends(get_pool),
+    session = Depends(get_session),
     user_service=Depends(get_user_service),
-):
-    with pool.connection() as conn:
-        user_service.create_user(conn, user.name, user.email, user.password)
+): 
+    user_service.create_user(session, user.name, user.email, user.password)
     return {"message": "User created."}
-
 
 class LoginUser(BaseModel):
     email: EmailStr = Field(max_length=255)

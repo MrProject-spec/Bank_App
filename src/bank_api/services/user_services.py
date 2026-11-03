@@ -1,6 +1,7 @@
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from psycopg.errors import CheckViolation, UniqueViolation
+from sqlalchemy.exc import IntegrityError
 
 from bank_api.api.error_handler import (
     EmailAlreadyRegistered,
@@ -15,25 +16,24 @@ class UserServices:
     def __init__(self, user_repo):
         self.user_repo = user_repo
 
-    def get_info(self, conn, authenticated_user_id):
-        row = self.user_repo.get_user_info(conn, authenticated_user_id)
+    def get_info(self, session, authenticated_user_id):
+        row = self.user_repo.get_user_info(session, authenticated_user_id)
 
         if row is None:
             raise UserNotFound("User not found.")
 
         return row
 
-    def create_user(self, conn, user_name, user_email, user_password):
-
+    def create_user(self, session, user_name, user_email, user_password):
         hashed_password = ph.hash(user_password)
-
         try:
-            self.user_repo.create_user(conn, hashed_password, user_name, user_email)
-        except UniqueViolation:
-            raise EmailAlreadyRegistered("Email already registered.")
-
-        except CheckViolation:
-            raise InvalidCredentials("Password does not meet the requirements.")
+            self.user_repo.create_user(session, user_name, user_email, hashed_password)
+        except IntegrityError as e:
+            if isinstance(e.orig, UniqueViolation): # inegrity error is wrapper for psycorp driver errors, so here we unwrap it 
+                raise EmailAlreadyRegistered("Email already registered.") from e
+            if isinstance(e.orig, CheckViolation):
+                raise InvalidCredentials("Password does not meet the requirements.") from e
+            raise # so no exception is swallawed here
 
     def login_auth(self, conn, login_email, login_password):
         temp_user_info = self.user_repo.get_login(conn, login_email)
