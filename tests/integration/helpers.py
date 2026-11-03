@@ -1,3 +1,4 @@
+from bank_api.db.models.accounts import AccountsDB
 from bank_api.db.models.users import UsersDb
 from bank_api.main import bank_app
 from bank_api.repositories.account_repository import AccountRepository
@@ -56,3 +57,13 @@ def make_user_sqla(session, password, name, email, role = "user") -> int:
     session.add(user)
     session.commit()
     return user.user_id
+
+def make_account_sqla(session, user_id, currency="EUR") -> int:
+    account = AccountsDB(
+        user_id = user_id,
+        account_name = "Personal",
+        currency = currency,
+        )
+    session.add(account)
+    session.commit()
+    return account.account_id

@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 from bank_api.api.limiter import limiter
 from bank_api.core.security import get_token_user_id
-from bank_api.dependencies import get_account_service, get_pool
+from bank_api.dependencies import get_account_service, get_pool, get_session
 
 router = APIRouter()
 
@@ -67,12 +67,11 @@ def deposit_balance(
         gt=0, max_digits=19, decimal_places=4, embed=True
     ),
     authenticated_user_id: int = Depends(get_token_user_id),
-    pool=Depends(get_pool),
+    session=Depends(get_session),
     account_service=Depends(get_account_service),
 ):
-    with pool.connection() as conn:
-        account_service.deposit_balance(
-            conn, account_id, amount_to_deposit, authenticated_user_id
+    account_service.deposit_balance(
+            session, account_id, amount_to_deposit, authenticated_user_id
         )
     return {"message": "Deposit successful"}
 
@@ -86,13 +85,13 @@ def withdraw_balance(
         gt=0, max_digits=19, decimal_places=4, embed=True
     ),
     authenticated_user_id: int = Depends(get_token_user_id),
-    pool=Depends(get_pool),
+    session=Depends(get_session),
     account_service=Depends(get_account_service),
 ):
-    with pool.connection() as conn:
-        account_service.withdraw_balance(
-            conn, account_id, amount_to_withdraw, authenticated_user_id
-        )
+
+    account_service.withdraw_balance(
+        session, account_id, amount_to_withdraw, authenticated_user_id
+    )
     return {"message": "Withdraw successful"}
 
 
@@ -108,15 +107,14 @@ def transfer_amount(
     request: Request,
     transfer: TransferAmount,
     authenticated_user_id: int = Depends(get_token_user_id),
-    pool=Depends(get_pool),
+    session=Depends(get_session),
     account_service=Depends(get_account_service),
 ):
-    with pool.connection() as conn:
-        account_service.transfer_from_to(
-            conn,
-            transfer.transfer_amount,
-            transfer.acc_from,
-            transfer.acc_to,
-            authenticated_user_id,
-        )
+    account_service.transfer_from_to(
+        session,
+        transfer.transfer_amount,
+        transfer.acc_from,
+        transfer.acc_to,
+        authenticated_user_id,
+    )
     return {"message": "Transfer successful."}
