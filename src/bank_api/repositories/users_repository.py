@@ -12,15 +12,12 @@ class UserRepository:
             )
             return session.execute(stmt).mappings().one_or_none()
 
-    def create_user(self, conn, hashed_password, user_name, user_email) -> None:
-        with conn.cursor() as cur:
-            cur.execute(
-                """
-                INSERT INTO users (name, email, password)
-                VALUES (%s, %s, %s)
-                """,
-                (user_name, user_email, hashed_password),
-            )
+    def create_user(self, session, user_name, user_email, hashed_password) -> None:
+            user = UsersDb(name = user_name, password = hashed_password, email = user_email)
+            session.add(user)
+            session.flush()
+
+    
 
     def get_login(self, conn, email) -> dict | None:
         with conn.cursor(row_factory=dict_row) as cur:

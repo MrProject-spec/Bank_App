@@ -1,4 +1,8 @@
-from bank_api.api.error_handler import AccountNotFound, InvalidAmount, InvalidTransfere
+from bank_api.api.error_handler import (
+    AccountNotFound,
+    InvalidAmount,
+    InvalidTransfere,
+)
 
 
 class AccountServices:
@@ -24,22 +28,24 @@ class AccountServices:
         )
 
     def deposit_balance(
-        self, conn, account_id, amount_to_deposit, authenticated_user_id
+        self, session, account_id, amount_to_deposit, authenticated_user_id
     ):
         if amount_to_deposit <= 0:
             raise InvalidAmount("Deposit amount must be greater than zero")
         self.account_repo.deposit_balance(
-            conn, account_id, amount_to_deposit, authenticated_user_id
+            session, account_id, amount_to_deposit, authenticated_user_id
         )
 
+
     def withdraw_balance(
-        self, conn, account_id, amount_to_withdraw, authenticated_user_id
+        self, session, account_id, amount_to_withdraw, authenticated_user_id
     ):
         if amount_to_withdraw <= 0:
             raise InvalidAmount("Withdraw amount must be greater than zero.")
         self.account_repo.withdraw_balance(
-            conn, account_id, amount_to_withdraw, authenticated_user_id
+            session, account_id, amount_to_withdraw, authenticated_user_id
         )
+
 
     def transfer_from_to(
         self,
