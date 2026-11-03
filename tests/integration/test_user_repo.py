@@ -3,7 +3,6 @@ import pytest
 from integration.helpers import (
     get_user_repo,
     make_account_sqla,
-    make_user,
     make_user_sqla,
 )
 
@@ -36,9 +35,9 @@ def test_get_login_r_none(pool):
     assert r == None
 
 
-def test_get_role_valid(pool):
-    with pool.connection() as conn:
-        user_id = make_user(conn, "placeholder-hash", "filler", "filler@test.com")
+def test_get_role_valid(pool, session):
+    user_id = make_user_sqla(session, "placeholder-hash", "filler", "filler@test.com")
+    with pool.connection() as conn: 
         r = user_repo.get_role(conn, user_id)
     assert r["role"] == "user"
 
@@ -49,8 +48,8 @@ def test_deactivate_user_valid(session):
     assert r is True
 
 
-def test_update_login(pool):
+def test_update_login(pool, session):
+    user_id = make_user_sqla(session, "placeholder-hash", "filler", "filler@test.com")
     with pool.connection() as conn:
-        user_id = make_user(conn, "placeholder-hash", "filler", "filler@test.com")
         r = user_repo.update_login(conn, user_id, "placeholder-hash")
     assert r == None
