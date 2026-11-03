@@ -49,7 +49,7 @@ class AccountServices:
 
     def transfer_from_to(
         self,
-        conn,
+        session,
         transfer_amount,
         transfer_acc_from,
         transfer_acc_to,
@@ -60,7 +60,7 @@ class AccountServices:
         if transfer_amount <= 0:
             raise InvalidAmount("Transfer amount must be greater than zero.")
         self.account_repo.transfer_from_to(
-            conn,
+            session,
             transfer_amount,
             transfer_acc_from,
             transfer_acc_to,

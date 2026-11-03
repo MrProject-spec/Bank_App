@@ -107,15 +107,14 @@ def transfer_amount(
     request: Request,
     transfer: TransferAmount,
     authenticated_user_id: int = Depends(get_token_user_id),
-    pool=Depends(get_pool),
+    session=Depends(get_session),
     account_service=Depends(get_account_service),
 ):
-    with pool.connection() as conn:
-        account_service.transfer_from_to(
-            conn,
-            transfer.transfer_amount,
-            transfer.acc_from,
-            transfer.acc_to,
-            authenticated_user_id,
-        )
+    account_service.transfer_from_to(
+        session,
+        transfer.transfer_amount,
+        transfer.acc_from,
+        transfer.acc_to,
+        authenticated_user_id,
+    )
     return {"message": "Transfer successful."}
