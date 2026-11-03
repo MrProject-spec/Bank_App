@@ -54,7 +54,7 @@ def soft_delete_user(
 
 # No session needed here as its for ORM work
 @router.get("/db/health", dependencies=[Depends(require_admin)])
-def status_db( sqlengine = Depends(get_sqlengine)):
+def status_db(sqlengine = Depends(get_sqlengine)):
     try:
         with sqlengine.connect() as conn:
              conn.scalar(text("SELECT 1"))

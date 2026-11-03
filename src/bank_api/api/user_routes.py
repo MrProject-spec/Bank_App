@@ -35,13 +35,11 @@ class CreateUser(BaseModel):
 def create_user(
     request: Request,
     user: CreateUser,
-    pool=Depends(get_pool),
+    session = Depends(get_session),
     user_service=Depends(get_user_service),
-):
-    with pool.connection() as conn:
-        user_service.create_user(conn, user.name, user.email, user.password)
+): 
+    user_service.create_user(session, user.name, user.email, user.password)
     return {"message": "User created."}
-
 
 class LoginUser(BaseModel):
     email: EmailStr = Field(max_length=255)
