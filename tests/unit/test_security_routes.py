@@ -25,7 +25,7 @@ def test_get_token_user_id_valid():
     user_service.is_active.return_value = True
 
     result = get_token_user_id(
-        cast(Request, request), pool=MagicMock(), user_service=user_service
+        cast(Request, request), session=MagicMock(), user_service=user_service
     )
     assert result == 1
     user_service.is_active.assert_called_once()
@@ -73,7 +73,7 @@ def test_get_role_returns_role():
     user_service = MagicMock()
     user_service.get_role.return_value = "admin"
     role = get_auth_role(
-        authenticated_user_id=7, pool=MagicMock(), user_service=user_service
+        authenticated_user_id=7, session=MagicMock(), user_service=user_service
     )
     assert role == "admin"
     assert user_service.get_role.call_args.args[1] == 7
@@ -84,7 +84,7 @@ def test_get_role_value_error():
     user_service.get_role.side_effect = ValueError("User not found.")
     with pytest.raises(HTTPException) as e:
         get_auth_role(
-            authenticated_user_id=7, pool=MagicMock(), user_service=user_service
+            authenticated_user_id=7, session=MagicMock(), user_service=user_service
         )
 
     assert e.value.status_code == 401

@@ -14,15 +14,10 @@ else:
     _storage_uri = "memory://"
 
 
-
-limiter = Limiter(
-    key_func=get_remote_address, storage_uri=_storage_uri
-)
+limiter = Limiter(key_func=get_remote_address, storage_uri=_storage_uri)
 
 # second limiter for health
-local_limiter = Limiter(
-    key_func=get_remote_address, storage_uri="memory://"
-)
+local_limiter = Limiter(key_func=get_remote_address, storage_uri="memory://")
 
 
 def setup_limiter(bank_app: FastAPI) -> None:

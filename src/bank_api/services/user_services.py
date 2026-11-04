@@ -29,14 +29,18 @@ class UserServices:
         try:
             self.user_repo.create_user(session, user_name, user_email, hashed_password)
         except IntegrityError as e:
-            if isinstance(e.orig, UniqueViolation): # inegrity error is wrapper for psycorp driver errors, so here we unwrap it 
+            if isinstance(
+                e.orig, UniqueViolation
+            ):  # inegrity error is wrapper for psycorp driver errors, so here we unwrap it
                 raise EmailAlreadyRegistered("Email already registered.") from e
             if isinstance(e.orig, CheckViolation):
-                raise InvalidCredentials("Password does not meet the requirements.") from e
-            raise # so no exception is swallawed here
+                raise InvalidCredentials(
+                    "Password does not meet the requirements."
+                ) from e
+            raise  # so no exception is swallawed here
 
-    def login_auth(self, conn, login_email, login_password):
-        temp_user_info = self.user_repo.get_login(conn, login_email)
+    def login_auth(self, session, login_email, login_password):
+        temp_user_info = self.user_repo.get_login(session, login_email)
 
         if temp_user_info is None:
             raise InvalidCredentials("Invalid email or password.")
@@ -48,7 +52,7 @@ class UserServices:
         if ph.check_needs_rehash(temp_user_info["password"]):
             new_hashed_password = ph.hash(login_password)
             self.user_repo.update_login(
-                conn, temp_user_info["user_id"], new_hashed_password
+                session, temp_user_info["user_id"], new_hashed_password
             )
 
         return temp_user_info

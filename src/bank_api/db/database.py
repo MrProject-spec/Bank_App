@@ -14,12 +14,16 @@ def create_pool(config) -> ConnectionPool[Connection[TupleRow]]:
         "password": config["password"],
     }
     return ConnectionPool(
-        kwargs=db_config, open=True, check=ConnectionPool.check_connection, close_returns=True, timeout=2, 
+        kwargs=db_config,
+        open=True,
+        check=ConnectionPool.check_connection,
+        close_returns=True,
+        timeout=2,
     )
 
 
 def create_sqla_engine(config) -> Engine:
-    url = URL.create(   
+    url = URL.create(
         drivername="postgresql+psycopg",
         username=config["user"],
         password=config["password"],
@@ -35,7 +39,6 @@ def create_sqla_engine(config) -> Engine:
         pool_pre_ping=True,
     )
 
+
 def create_sqla_session_factory(engine: Engine) -> sessionmaker[Session]:
-    return sessionmaker(
-        bind=engine, autoflush=False, expire_on_commit=False
-    )
+    return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
