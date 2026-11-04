@@ -43,7 +43,15 @@ def client():
 
 
 def test_get_tables_valid(client):
-    test_client, _, _, _, _, _, session, = client
+    (
+        test_client,
+        _,
+        _,
+        _,
+        _,
+        _,
+        session,
+    ) = client
     rows = [{"user_id": 1, "name": "Miiimi", "email": "john@example.com"}]
     session.execute.return_value.mappings.return_value.all.return_value = rows
     r = test_client.get("/api/table_info")
@@ -54,7 +62,9 @@ def test_get_tables_valid(client):
 
 def test_get_tables_unknown_table_returns_404(client):
     test_client, _, _, _, _, engine, _ = client
-    r = test_client.get("/api/table_info", params={"info": "pg_shadow"}) # pg_shadow is name normaly set as testing for POSTGRE bc it can be read only by superusers
+    r = test_client.get(
+        "/api/table_info", params={"info": "pg_shadow"}
+    )  # pg_shadow is name normaly set as testing for POSTGRE bc it can be read only by superusers
     assert r.status_code == 404
     engine.connection.assert_not_called()
 
