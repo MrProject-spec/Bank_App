@@ -5,8 +5,8 @@ from fastapi.testclient import TestClient
 
 os.environ["REDIS_URL"] = "memory://"
 
-from bank_api.api.error_handler import EmailAlreadyRegistered
 from bank_api.api.user_routes import CreateUser
+from bank_api.core.error_handler import EmailAlreadyRegistered
 from bank_api.dependencies import user_service
 from bank_api.main import bank_app
 from integration.helpers import get_account_id, set_balance
@@ -26,7 +26,7 @@ def test_login_user_without_mock(make_client):
     make_client(email="test_user@test.com", password="password123")
     client = TestClient(bank_app)
     response = client.post(
-        "/api/auth/login",
+        "/api/user/auth/login",
         json={
             "email": "test_user@test.com",
             "password": "password123",
@@ -41,7 +41,7 @@ def test_register_duplicate_email_returns_409(make_client):
     make_client(email="test_user@test.com", password="password123")
     client = TestClient(bank_app)
     response = client.post(
-        "/api/auth/register",
+        "/api/user/register",
         json={
             "name": "Miiimi",
             "email": "test_user@test.com",

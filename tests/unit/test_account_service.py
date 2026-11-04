@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from bank_api.api.error_handler import AccountNotFound, InvalidAmount, InvalidTransfere
+from bank_api.core.error_handler import AccountNotFound, InvalidAmount, InvalidTransfere
 from bank_api.services.account_services import AccountServices
 
 

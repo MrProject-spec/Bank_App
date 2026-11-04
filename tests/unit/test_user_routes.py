@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi.testclient import TestClient
 
-from bank_api.api.error_handler import InvalidCredentials, UserNotFound
+from bank_api.core.error_handler import InvalidCredentials, UserNotFound
 from bank_api.core.security import get_token_user_id
 from bank_api.dependencies import get_user_service
 from bank_api.main import bank_app
@@ -28,7 +28,7 @@ def test_login_user(client):
     user_service.login_auth.return_value = {"user_id": 1}
 
     response = test_client.post(
-        "/api/auth/login",
+        "/api/user/auth/login",
         json={
             "email": "test@example.com",
             "password": "password123",
@@ -48,7 +48,7 @@ def test_login_user_return_401(client):
     )
 
     response = test_client.post(
-        "/api/auth/login",
+        "/api/user/auth/login",
         json={
             "email": "test@example.com",
             "password": "password123",
@@ -62,7 +62,7 @@ def test_create_user(client):
     test_client, user_service = client
 
     response = test_client.post(
-        "/api/auth/register",
+        "/api/user/register",
         json={
             "name": "Miiimi",
             "email": "tester@example.com",
@@ -77,7 +77,7 @@ def test_create_user(client):
 
 def test_user_info_return_200(client):
     test_client, user_service = client
-    response = test_client.get("/api/users/me")
+    response = test_client.get("/api/user/me")
     assert response.status_code == 200
     user_service.get_info.assert_called_once()
 
@@ -85,7 +85,7 @@ def test_user_info_return_200(client):
 def test_user_info_user_not_found(client):
     test_client, user_service = client
     user_service.get_info.side_effect = UserNotFound("User not found.")
-    response = test_client.get("/api/users/me")
+    response = test_client.get("/api/user/me")
     assert response.status_code == 404
     assert response.json()["detail"] == "User not found."
     user_service.get_info.assert_called_once()
@@ -93,5 +93,5 @@ def test_user_info_user_not_found(client):
 
 def test_user_logout(client):
     test_client, _ = client
-    response = test_client.post("/api/auth/logout")
+    response = test_client.post("/api/user/auth/logout")
     assert response.status_code == 200

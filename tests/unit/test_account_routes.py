@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 import pytest
 from fastapi.testclient import TestClient
 
-from bank_api.api.error_handler import (
+from bank_api.core.error_handler import (
     AccountNotFound,
     InsufficientFunds,
     InvalidAmount,
@@ -74,7 +74,7 @@ def test_account_get_accounts_return_404(client):
 def test_account_create_return_200(client):
     test_client, account_service = client
     response = test_client.post(
-        "/api/accounts/create",
+        "/api/account/create",
         json={
             "account_name": "Business",
             "currency": "EUR",
@@ -88,7 +88,7 @@ def test_account_create_return_200(client):
 def test_account_deposit_return_200(client):
     test_client, account_service = client
     response = test_client.post(
-        "/api/accounts/deposit",
+        "/api/account/deposit",
         params={"account_id": 1},
         json={"amount_to_deposit": 100},
     )
@@ -104,7 +104,7 @@ def test_account_deposit_value_error(client):
         "Deposit amount must be greater than zero"
     )
     response = test_client.post(
-        "/api/accounts/deposit",
+        "/api/account/deposit",
         params={"account_id": 1},
         json={"amount_to_deposit": 100},
     )
@@ -118,7 +118,7 @@ def test_account_deposit_less_than_zero(client):
     test_client, account_service = client
 
     response = test_client.post(
-        "/api/accounts/deposit",
+        "/api/account/deposit",
         params={"account_id": 1},
         json={"amount_to_deposit": -100},
     )
@@ -130,7 +130,7 @@ def test_account_deposit_not_found(client):
     test_client, account_service = client
     account_service.deposit_balance.side_effect = AccountNotFound("Account not found.")
     response = test_client.post(
-        "/api/accounts/deposit",
+        "/api/account/deposit",
         params={"account_id": 1},
         json={"amount_to_deposit": 100},
     )
@@ -144,7 +144,7 @@ def test_account_withdraw_return_200(client):
     test_client, account_service = client
 
     response = test_client.post(
-        "/api/accounts/withdraw",
+        "/api/account/withdraw",
         params={"account_id": 1},
         json={"amount_to_withdraw": 100},
     )
@@ -160,7 +160,7 @@ def test_account_withdraw_value_erro(client):
         "Withdraw amount must be greater than zero."
     )
     response = test_client.post(
-        "/api/accounts/withdraw",
+        "/api/account/withdraw",
         params={"account_id": 1},
         json={"amount_to_withdraw": 100},
     )
@@ -175,7 +175,7 @@ def test_account_withdraw_fail(client):
         "Insufficient funds."
     )
     response = test_client.post(
-        "/api/accounts/withdraw",
+        "/api/account/withdraw",
         params={"account_id": 1},
         json={"amount_to_withdraw": 100},
     )
@@ -187,7 +187,7 @@ def test_account_withdraw_fail(client):
 def test_account_transfer_return_200(client):
     test_client, account_service = client
     response = test_client.post(
-        "/api/accounts/transfer",
+        "/api/account/transfer",
         json={
             "acc_from": "1",
             "acc_to": "5",
@@ -205,7 +205,7 @@ def test_account_transfer_value_error(client):
         "Cannot transfer to the same account."
     )
     response = test_client.post(
-        "/api/accounts/transfer",
+        "/api/account/transfer",
         json={
             "acc_from": "1",
             "acc_to": "1",
