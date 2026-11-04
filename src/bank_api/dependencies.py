@@ -1,15 +1,10 @@
 from fastapi import Request
-from psycopg_pool import ConnectionPool
 from redis import Redis
 
 from .repositories.account_repository import AccountRepository
 from .repositories.users_repository import UserRepository
 from .services.account_services import AccountServices
 from .services.user_services import UserServices
-
-
-def get_pool(request: Request) -> ConnectionPool:
-    return request.app.state.pool
 
 
 def get_sqlengine(request: Request):

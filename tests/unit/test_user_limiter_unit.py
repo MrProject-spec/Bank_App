@@ -4,16 +4,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from bank_api.core.security import get_token_user_id
-from bank_api.dependencies import get_pool, get_user_service
+from bank_api.dependencies import get_user_service
 from bank_api.main import bank_app
 
 
 @pytest.fixture
 def client():
-    pool = MagicMock()
     user_service = MagicMock()
 
-    bank_app.dependency_overrides[get_pool] = lambda: pool
     bank_app.dependency_overrides[get_user_service] = lambda: user_service
     bank_app.dependency_overrides[get_token_user_id] = lambda: 1
     try:

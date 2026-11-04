@@ -1,8 +1,13 @@
 import os
 from pathlib import Path
 
-from sqlalchemy import text
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
+
+# import every model module so they register on Base.metadata,
+# even if the import looks unused
+from bank_api.db.models import accounts, transactions, users  # noqa: F401
+from bank_api.db.models.base_model import Base
 
 os.environ["REDIS_URL"] = "memory://"
 os.environ["DB_NAME"] = "bank_api_test"
@@ -22,12 +27,6 @@ def app_lifespan():
     with TestClient(bank_app):
         yield
 
-
-@pytest.fixture(scope="session")
-def pool(app_lifespan):
-    return bank_app.state.pool
-
-
 @pytest.fixture(scope="session")
 def engine(app_lifespan):
     return bank_app.state.engine
@@ -41,19 +40,15 @@ def session(engine):
 
 
 @pytest.fixture(scope="session", autouse=True)  # this will automaticaly run
-def only_test_database(pool):
-    with pool.connection() as conn:
-        row = conn.execute("SELECT current_database()").fetchone()
-        assert row is not None
-        name = row[0]
+def only_test_database(engine):
+    with engine.connect() as conn:
+        name = conn.execute(select(func.current_database())).scalar_one()
     assert name.endswith("_test"), f"Refusing to run tests against {name}"
 
-
 @pytest.fixture(scope="session", autouse=True)
-def create_schema(only_test_database, pool):
-    with pool.connection() as conn:
-        conn.execute(SCHEMA.read_text())  # type: ignore[arg-type]
-
+def create_schema(only_test_database, engine):
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
 
 @pytest.fixture(autouse=True)
 def reset_limiter():
