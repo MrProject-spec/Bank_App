@@ -30,7 +30,7 @@ def test_get_me_limit(client):
         "role": "user",
     }
     for _ in range(10):
-        response = test_client.get("/api/users/me")
+        response = test_client.get("/api/user/me")
         assert response.status_code == 200
         assert response.json() == {
             "user_id": 1,
@@ -38,7 +38,7 @@ def test_get_me_limit(client):
             "email": "asdklasdfa@asdadf.skl",
             "role": "user",
         }
-    response = test_client.get("/api/users/me")
+    response = test_client.get("/api/user/me")
     assert response.status_code == 429
 
 
@@ -47,7 +47,7 @@ def test_create_user_limit(client):
     user_service.create_user.return_value = None
     for _ in range(5):
         response = test_client.post(
-            "/api/auth/register",
+            "/api/user/register",
             json={
                 "name": "John",
                 "email": "test@example.com",
@@ -57,7 +57,7 @@ def test_create_user_limit(client):
         assert response.status_code == 200
         assert response.json() == {"message": "User created."}
     response = test_client.post(
-        "/api/auth/register",
+        "/api/user/register",
         json={
             "name": "John",
             "email": "test@example.com",
@@ -72,13 +72,13 @@ def test_login_limit(client):
     user_service.login_auth.return_value = {"user_id": 1}
     for _ in range(3):
         response = test_client.post(
-            "/api/auth/login",
+            "/api/user/auth/login",
             json={"email": "test@example.com", "password": "TestPassword123!"},
         )
         assert response.status_code == 200
         assert response.json() == {"message": "Login successful."}
     response = test_client.post(
-        "/api/auth/login",
+        "/api/user/auth/login",
         json={"email": "test@example.com", "password": "TestPassword123!"},
     )
     assert response.status_code == 429
@@ -87,8 +87,8 @@ def test_login_limit(client):
 def test_logout_limit():
     with TestClient(bank_app) as test_client:
         for _ in range(10):
-            response = test_client.post("/api/auth/logout")
+            response = test_client.post("/api/user/auth/logout")
             assert response.status_code == 200
 
-        response = test_client.post("/api/auth/logout")
+        response = test_client.post("/api/user/auth/logout")
         assert response.status_code == 429

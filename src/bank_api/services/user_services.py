@@ -3,7 +3,7 @@ from argon2.exceptions import VerifyMismatchError
 from psycopg.errors import CheckViolation, UniqueViolation
 from sqlalchemy.exc import IntegrityError
 
-from bank_api.api.error_handler import (
+from bank_api.core.error_handler import (
     EmailAlreadyRegistered,
     InvalidCredentials,
     UserNotFound,
