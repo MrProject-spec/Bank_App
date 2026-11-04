@@ -47,23 +47,19 @@ def make_account(conn, user_id, currency="EUR") -> int:
     ).fetchone()[0]
 
 
-def make_user_sqla(session, password, name, email, role = "user") -> int:
-    user = UsersDb(
-        password = password,
-        name = name,
-        email = email,
-        role = role
-    )
+def make_user_sqla(session, password, name, email, role="user") -> int:
+    user = UsersDb(password=password, name=name, email=email, role=role)
     session.add(user)
     session.commit()
     return user.user_id
 
+
 def make_account_sqla(session, user_id, currency="EUR") -> int:
     account = AccountsDB(
-        user_id = user_id,
-        account_name = "Personal",
-        currency = currency,
-        )
+        user_id=user_id,
+        account_name="Personal",
+        currency=currency,
+    )
     session.add(account)
     session.commit()
     return account.account_id

@@ -10,16 +10,13 @@ from bank_api.api.error_handler import (
     InvalidTransfere,
 )
 from bank_api.core.security import get_token_user_id
-from bank_api.dependencies import get_account_service, get_pool
+from bank_api.dependencies import get_account_service
 from bank_api.main import bank_app
 
 
 @pytest.fixture
 def client():
-    pool = MagicMock()
     account_service = MagicMock()
-
-    bank_app.dependency_overrides[get_pool] = lambda: pool
     bank_app.dependency_overrides[get_account_service] = lambda: account_service
     bank_app.dependency_overrides[get_token_user_id] = lambda: 1
 

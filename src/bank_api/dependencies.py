@@ -1,5 +1,4 @@
 from fastapi import Request
-from psycopg_pool import ConnectionPool
 from redis import Redis
 
 from .repositories.account_repository import AccountRepository
@@ -8,9 +7,6 @@ from .services.account_services import AccountServices
 from .services.user_services import UserServices
 
 
-def get_pool(request: Request) -> ConnectionPool:
-    return request.app.state.pool
-
 def get_sqlengine(request: Request):
     return request.app.state.engine
 
@@ -18,13 +14,13 @@ def get_sqlengine(request: Request):
 def get_session(request: Request):
     session = request.app.state.session_factory()
     try:
-        yield session 
+        yield session
         session.commit()
     except Exception:
         session.rollback()
         raise
     finally:
-        session.close() 
+        session.close()
 
 
 user_repo = UserRepository()
