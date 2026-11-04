@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from redis import RedisError
 from sqlalchemy.exc import SQLAlchemyError
 
-from bank_api.api.error_handler import UserNotFound
+from bank_api.core.error_handler import UserNotFound
 from bank_api.core.security import get_token_user_id, require_admin
 from bank_api.dependencies import (
     get_redis,
@@ -89,7 +89,7 @@ def test_delete_value_error(client):
 
 def test_get_health(client):
     test_client, _, _, _, _ = client
-    r = test_client.get("/db/health")
+    r = test_client.get("/api/db/health")
     assert r.status_code == 200
     assert r.json() == {"status": "ok", "database": "connected"}
 
@@ -98,7 +98,7 @@ def test_get_health_error_unavailable_db(client):
     test_client, _, _, engine, _ = client
     session = engine.connect.return_value.__enter__.return_value
     session.scalar.side_effect = SQLAlchemyError("Database unavailable")
-    r = test_client.get("/db/health")
+    r = test_client.get("/api/db/health")
     assert r.status_code == 503
     assert r.json()["detail"] == {"status": "error", "database": "unavailable"}
 

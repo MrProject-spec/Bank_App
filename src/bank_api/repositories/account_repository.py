@@ -1,6 +1,6 @@
 from sqlalchemy import insert, select, update
 
-from bank_api.api.error_handler import (
+from bank_api.core.error_handler import (
     AccountNotFound,
     InsufficientFunds,
     InvalidTransfere,

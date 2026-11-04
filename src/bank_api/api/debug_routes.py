@@ -7,13 +7,13 @@ from sqlalchemy import select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from bank_api.api.error_handler import (
+from bank_api.api.limiter import local_limiter
+from bank_api.core.error_handler import (
     DatabaseNotRunning,
     InvalidCredentials,
     ServiceUnavailable,
     TableNotFound,
 )
-from bank_api.api.limiter import local_limiter
 from bank_api.core.security import get_token_user_id, require_admin
 from bank_api.db.models.accounts import AccountsDB
 from bank_api.db.models.transactions import TransactionDB
@@ -47,7 +47,7 @@ def get_tables(info: str = "users", session: Session = Depends(get_session)):
 
 
 # No session needed here as its for ORM work
-@router.get("/db/health", dependencies=[Depends(require_admin)])
+@router.get("/api/db/health", dependencies=[Depends(require_admin)])
 def status_db(sqlengine=Depends(get_sqlengine)):
     try:
         with sqlengine.connect() as conn:
@@ -93,9 +93,7 @@ def health_check(
     else:
         raise ServiceUnavailable({"status": "unavailable", "checks": checks})
 
-@router.delete(
-    "/api/user/deactivate", status_code=204, dependencies=[Depends(require_admin)]
-)
+@router.delete("/api/user/deactivate", status_code=204, dependencies=[Depends(require_admin)])
 def soft_delete_user(
     user_id_to_deactivate: int,
     admin_id: int = Depends(get_token_user_id),

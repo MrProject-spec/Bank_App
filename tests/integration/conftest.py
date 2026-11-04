@@ -76,16 +76,16 @@ def make_client():
         client = TestClient(bank_app, base_url="https://testserver")
 
         r = client.post(
-            "/api/auth/register",
+            "/api/user/register",
             json={"name": "AliceTest", "email": email, "password": password},
         )
         assert r.status_code == 200, r.text
 
-        r = client.post("/api/auth/login", json={"email": email, "password": password})
+        r = client.post("/api/user/auth/login", json={"email": email, "password": password})
         assert r.status_code == 200, r.text
 
         r = client.post(
-            "/api/accounts/create",
+            "/api/account/create",
             json={"account_name": account_name, "currency": currency},
         )
         bank_app.state.limiter.reset()

@@ -18,7 +18,7 @@ def get_account_repo():
 
 def set_balance(client, amount_to_deposit):
     response = client.post(
-        "/api/accounts/deposit",
+        "/api/account/deposit",
         params={"account_id": get_account_id(client)},
         json={"amount_to_deposit": amount_to_deposit},
     )
@@ -31,20 +31,6 @@ def get_account_id(client) -> int:
     bank_app.state.limiter.reset()
     assert response.status_code == 200, response.text
     return response.json()[0]["account_id"]
-
-
-def make_user(conn, hashed_password, name, email) -> int:
-    user_repo.create_user(conn, hashed_password, name, email)
-    return conn.execute(
-        "SELECT user_id FROM users WHERE email = %s", (email,)
-    ).fetchone()[0]
-
-
-def make_account(conn, user_id, currency="EUR") -> int:
-    account_repo.create_account(conn, "Personal", currency, user_id)
-    return conn.execute(
-        "SELECT max(account_id) FROM accounts WHERE user_id = %s", (user_id,)
-    ).fetchone()[0]
 
 
 def make_user_sqla(session, password, name, email, role="user") -> int:
