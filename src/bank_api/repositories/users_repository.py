@@ -44,15 +44,10 @@ class UserRepository:
         )
         return session.execute(stmt).scalar_one_or_none() is not None
 
-    def is_active(self, conn, user_id) -> bool:
-        with conn.cursor() as cur:
-            cur.execute(
-                """
-                SELECT deleted_at
-                FROM users
-                WHERE user_id = %s
-                    and deleted_at is NULL
-                """,
-                (user_id,),
-            )
-            return cur.fetchone() is not None
+    def is_active(self, session, user_id) -> bool:
+        stmt = (
+            select(UsersDb.user_id)
+            .where(UsersDb.user_id == user_id, UsersDb.deleted_at.is_(None))
+        )
+        return session.execute(stmt).first() is not None
+     

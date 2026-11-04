@@ -5,7 +5,7 @@ from fastapi import Depends, HTTPException, Request
 from jwt.exceptions import ExpiredSignatureError, InvalidTokenError
 
 from ..config import load_config
-from ..dependencies import get_pool, get_user_service
+from ..dependencies import get_session, get_user_service
 
 config = load_config()
 
@@ -15,7 +15,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
 
 def get_token_user_id(
-    request: Request, pool=Depends(get_pool), user_service=Depends(get_user_service)
+    request: Request, session=Depends(get_session), user_service=Depends(get_user_service)
 ):
     requested_token = request.cookies.get("jwt_token")
     if not requested_token:
@@ -29,9 +29,8 @@ def get_token_user_id(
     user_id = token_load.get("user_id")
     if user_id is None:
         raise HTTPException(status_code=401, detail="Invalid token.")
-    with pool.connection() as conn:
-        if not user_service.is_active(conn, user_id):
-            raise HTTPException(status_code=401, detail="Invalid token.")
+    if not user_service.is_active(session, user_id):
+        raise HTTPException(status_code=401, detail="Invalid token.")
 
     return user_id
 
@@ -45,14 +44,13 @@ def create_access_token(user_id: int | None) -> str:
 
 
 def get_auth_role(
-    pool=Depends(get_pool),
+    session=Depends(get_session),
     user_service=Depends(get_user_service),
     authenticated_user_id: int = Depends(get_token_user_id),
 ) -> str:
 
     try:
-        with pool.connection() as conn:
-            return user_service.get_role(conn, authenticated_user_id)
+        return user_service.get_role(session, authenticated_user_id)
     except ValueError as e:
         raise HTTPException(status_code=401, detail=str(e))
 
