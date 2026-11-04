@@ -35,29 +35,22 @@ class UserRepository:
             return None
         return row
 
-    def update_login(self, conn, user_id, hashed_password) -> None:
-        with conn.cursor() as cur:
-            cur.execute(
-                """
-                UPDATE users
-                SET password = %s
-                WHERE user_id = %s 
-                """,
-                (hashed_password, user_id),
-            )
+    def update_login(self, session, user_id, hashed_password) -> None:
+        stmt = (
+            update(UsersDb)
+            .where(UsersDb.user_id == user_id)
+            .values(password = hashed_password)
+        )
+        session.execute(stmt)        
+        
 
-    def get_role(self, conn, authenticated_user_id) -> dict:
-        with conn.cursor(row_factory=dict_row) as cur:
-            cur.execute(
-                """
-                SELECT role
-                FROM users
-                WHERE user_id = %s
-                    AND deleted_at IS NULL
-                """,
-                (authenticated_user_id,),
+    def get_role(self, session, authenticated_user_id) -> dict:
+            stmt = (
+                 select(UsersDb.role)
+                 .where(UsersDb.user_id == authenticated_user_id, UsersDb.deleted_at.is_(None))
             )
-            return cur.fetchone()
+            return session.execute(stmt).mappings().one_or_none()
+
 
     def soft_delete_user(self, user_id_to_delete, session) -> bool:
         stmt = (

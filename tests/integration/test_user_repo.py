@@ -35,10 +35,9 @@ def test_get_login_r_none(pool):
     assert r == None
 
 
-def test_get_role_valid(pool, session):
+def test_get_role_valid(session):
     user_id = make_user_sqla(session, "placeholder-hash", "filler", "filler@test.com")
-    with pool.connection() as conn: 
-        r = user_repo.get_role(conn, user_id)
+    r = user_repo.get_role(session, user_id)
     assert r["role"] == "user"
 
 
@@ -48,8 +47,7 @@ def test_deactivate_user_valid(session):
     assert r is True
 
 
-def test_update_login(pool, session):
+def test_update_login(session):
     user_id = make_user_sqla(session, "placeholder-hash", "filler", "filler@test.com")
-    with pool.connection() as conn:
-        r = user_repo.update_login(conn, user_id, "placeholder-hash")
+    r = user_repo.update_login(session, user_id, "placeholder-hashx")
     assert r == None
