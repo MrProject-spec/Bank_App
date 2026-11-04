@@ -29,9 +29,8 @@ def test_get_user_info_valid(password, name, email, session):
     }
 
 
-def test_get_login_r_none(pool):
-    with pool.connection() as conn:
-        r = user_repo.get_login(conn, "fill.er@test.com")
+def test_get_login_r_none(session):
+    r = user_repo.get_login(session, "fill.er@test.com")
     assert r == None
 
 

@@ -9,23 +9,24 @@ class AccountServices:
     def __init__(self, account_repo):
         self.account_repo = account_repo
 
-    def get_balance(self, conn, account_id, authenticated_user_id):
+    def get_balance(self, session, account_id, authenticated_user_id):
         row = self.account_repo.get_balance_for_user(
-            conn, account_id, authenticated_user_id
+            session, account_id, authenticated_user_id
         )
         if row is None:
             raise AccountNotFound("Account not found.")
         return row["balance"]
 
-    def get_accounts(self, conn, authenticated_user_id):
-        return self.account_repo.get_accounts(conn, authenticated_user_id)
+    def get_accounts(self, session, authenticated_user_id):
+        return self.account_repo.get_accounts(session, authenticated_user_id)
 
     def create_account(
-        self, conn, account_account_name, account_currency, authenticated_user_id
+        self, session, account_account_name, account_currency, authenticated_user_id
     ):
         self.account_repo.create_account(
-            conn, account_account_name, account_currency, authenticated_user_id
+            session, account_account_name, account_currency, authenticated_user_id
         )
+
 
     def deposit_balance(
         self, session, account_id, amount_to_deposit, authenticated_user_id
@@ -36,7 +37,6 @@ class AccountServices:
             session, account_id, amount_to_deposit, authenticated_user_id
         )
 
-
     def withdraw_balance(
         self, session, account_id, amount_to_withdraw, authenticated_user_id
     ):
@@ -45,7 +45,6 @@ class AccountServices:
         self.account_repo.withdraw_balance(
             session, account_id, amount_to_withdraw, authenticated_user_id
         )
-
 
     def transfer_from_to(
         self,

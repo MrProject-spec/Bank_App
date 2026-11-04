@@ -17,7 +17,6 @@ from .base_model import Base
 
 
 class TransactionDB(Base):
-
     __tablename__ = "transactions"
     __table_args__ = (
         CheckConstraint(
@@ -31,9 +30,17 @@ class TransactionDB(Base):
         ),
         CheckConstraint("amount > 0", name="positive_amount"),
     )
-    transaction_id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True) # Identity is for not specifying Id yourself for new users
-    from_account: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("accounts.account_id"))
-    to_account: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("accounts.account_id"))
+    transaction_id: Mapped[int] = mapped_column(
+        BigInteger, Identity(), primary_key=True
+    )  # Identity is for not specifying Id yourself for new users
+    from_account: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("accounts.account_id")
+    )
+    to_account: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("accounts.account_id")
+    )
     transaction_type: Mapped[str] = mapped_column(String(20), nullable=False)
     amount: Mapped[Decimal] = mapped_column(Numeric(19, 4), nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now()) # func call function of date inside sqlalchemy
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )  # func call function of date inside sqlalchemy

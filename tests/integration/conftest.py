@@ -32,12 +32,12 @@ def pool(app_lifespan):
 def engine(app_lifespan):
     return bank_app.state.engine
 
+
 @pytest.fixture
 def session(engine):
     with Session(engine) as session:
         yield session
         session.rollback()
-
 
 
 @pytest.fixture(scope="session", autouse=True)  # this will automaticaly run
@@ -65,7 +65,9 @@ def reset_limiter():
 @pytest.fixture(autouse=True)
 def clean_tables(create_schema, engine):
     with engine.begin() as conn:  # begin() commits on exit
-        conn.execute(text("TRUNCATE users, accounts, transactions RESTART IDENTITY CASCADE"))
+        conn.execute(
+            text("TRUNCATE users, accounts, transactions RESTART IDENTITY CASCADE")
+        )
 
 
 @pytest.fixture

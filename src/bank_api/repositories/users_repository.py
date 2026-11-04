@@ -1,4 +1,3 @@
-from psycopg.rows import dict_row
 from sqlalchemy import func, select, update
 
 from bank_api.db.models.users import UsersDb
@@ -6,51 +5,35 @@ from bank_api.db.models.users import UsersDb
 
 class UserRepository:
     def get_user_info(self, session, authenticated_user_id) -> dict | None:
-            stmt = (
-                select(UsersDb.user_id, UsersDb.name, UsersDb.email, UsersDb.role)
-                .where(UsersDb.user_id==authenticated_user_id, UsersDb.deleted_at.is_(None))
-            )
-            return session.execute(stmt).mappings().one_or_none()
+        stmt = select(UsersDb.user_id, UsersDb.name, UsersDb.email, UsersDb.role).where(
+            UsersDb.user_id == authenticated_user_id, UsersDb.deleted_at.is_(None)
+        )
+        return session.execute(stmt).mappings().one_or_none()
 
     def create_user(self, session, user_name, user_email, hashed_password) -> None:
-            user = UsersDb(name = user_name, password = hashed_password, email = user_email)
-            session.add(user)
-            session.flush()
+        user = UsersDb(name=user_name, password=hashed_password, email=user_email)
+        session.add(user)
+        session.flush()
 
-    
-
-    def get_login(self, conn, email) -> dict | None:
-        with conn.cursor(row_factory=dict_row) as cur:
-            cur.execute(
-                """
-                SELECT user_id, password 
-                FROM users
-                WHERE email = %s
-                    AND deleted_at IS NULL
-                """,
-                (email,),
-            )
-            row = cur.fetchone()
-        if row is None:
-            return None
-        return row
+    def get_login(self, session, email) -> dict | None:
+        stmt = select(UsersDb.user_id, UsersDb.password).where(
+            UsersDb.email == email, UsersDb.deleted_at.is_(None)
+        )
+        return session.execute(stmt).mappings().one_or_none()
 
     def update_login(self, session, user_id, hashed_password) -> None:
         stmt = (
             update(UsersDb)
             .where(UsersDb.user_id == user_id)
-            .values(password = hashed_password)
+            .values(password=hashed_password)
         )
-        session.execute(stmt)        
-        
+        session.execute(stmt)
 
     def get_role(self, session, authenticated_user_id) -> dict:
-            stmt = (
-                 select(UsersDb.role)
-                 .where(UsersDb.user_id == authenticated_user_id, UsersDb.deleted_at.is_(None))
-            )
-            return session.execute(stmt).mappings().one_or_none()
-
+        stmt = select(UsersDb.role).where(
+            UsersDb.user_id == authenticated_user_id, UsersDb.deleted_at.is_(None)
+        )
+        return session.execute(stmt).mappings().one_or_none()
 
     def soft_delete_user(self, user_id_to_delete, session) -> bool:
         stmt = (
@@ -60,7 +43,6 @@ class UserRepository:
             .returning(UsersDb.user_id)
         )
         return session.execute(stmt).scalar_one_or_none() is not None
-    
 
     def is_active(self, conn, user_id) -> bool:
         with conn.cursor() as cur:

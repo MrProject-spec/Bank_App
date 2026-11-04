@@ -7,7 +7,7 @@ from bank_api.core.security import (
     create_access_token,
     get_token_user_id,
 )
-from bank_api.dependencies import get_pool, get_session, get_user_service
+from bank_api.dependencies import get_session, get_user_service
 
 router = APIRouter()
 
@@ -20,7 +20,6 @@ def get_info(
     session=Depends(get_session),
     user_service=Depends(get_user_service),
 ):
-
     return user_service.get_info(session, authenticated_user_id)
 
 
@@ -35,11 +34,12 @@ class CreateUser(BaseModel):
 def create_user(
     request: Request,
     user: CreateUser,
-    session = Depends(get_session),
+    session=Depends(get_session),
     user_service=Depends(get_user_service),
-): 
+):
     user_service.create_user(session, user.name, user.email, user.password)
     return {"message": "User created."}
+
 
 class LoginUser(BaseModel):
     email: EmailStr = Field(max_length=255)
@@ -52,11 +52,10 @@ def login_user(
     request: Request,
     response: Response,
     login: LoginUser,
-    pool=Depends(get_pool),
+    session=Depends(get_session),
     user_service=Depends(get_user_service),
 ):
-    with pool.connection() as conn:
-        temp_user_info = user_service.login_auth(conn, login.email, login.password)
+    temp_user_info = user_service.login_auth(session, login.email, login.password)
     access_token = create_access_token(temp_user_info["user_id"])
     response.set_cookie(
         key="jwt_token",

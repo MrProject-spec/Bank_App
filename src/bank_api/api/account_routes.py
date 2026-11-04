@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 from bank_api.api.limiter import limiter
 from bank_api.core.security import get_token_user_id
-from bank_api.dependencies import get_account_service, get_pool, get_session
+from bank_api.dependencies import get_account_service, get_session
 
 router = APIRouter()
 
@@ -17,11 +17,10 @@ def get_balance(
     request: Request,
     account_id: int,
     authenticated_user_id: int = Depends(get_token_user_id),
-    pool=Depends(get_pool),
+    session=Depends(get_session),
     account_service=Depends(get_account_service),
 ):
-    with pool.connection() as conn:
-        balance = account_service.get_balance(conn, account_id, authenticated_user_id)
+    balance = account_service.get_balance(session, account_id, authenticated_user_id)
     return {"balance": balance}
 
 
@@ -30,11 +29,10 @@ def get_balance(
 def get_accounts(
     request: Request,
     authenticated_user_id: int = Depends(get_token_user_id),
-    pool=Depends(get_pool),
+    session=Depends(get_session),
     account_service=Depends(get_account_service),
 ):
-    with pool.connection() as conn:
-        return account_service.get_accounts(conn, authenticated_user_id)
+    return account_service.get_accounts(session, authenticated_user_id)
 
 
 class CreateAccount(BaseModel):
@@ -48,12 +46,11 @@ def create_account(
     request: Request,
     account: CreateAccount,
     authenticated_user_id: int = Depends(get_token_user_id),
-    pool=Depends(get_pool),
+    session=Depends(get_session),
     account_service=Depends(get_account_service),
 ):
-    with pool.connection() as conn:
-        account_service.create_account(
-            conn, account.account_name, account.currency, authenticated_user_id
+    account_service.create_account(
+            session, account.account_name, account.currency, authenticated_user_id
         )
     return {"message": "Account created."}
 
@@ -71,8 +68,8 @@ def deposit_balance(
     account_service=Depends(get_account_service),
 ):
     account_service.deposit_balance(
-            session, account_id, amount_to_deposit, authenticated_user_id
-        )
+        session, account_id, amount_to_deposit, authenticated_user_id
+    )
     return {"message": "Deposit successful"}
 
 
