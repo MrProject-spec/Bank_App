@@ -46,20 +46,6 @@ def get_tables(info: str = "users", session: Session = Depends(get_session)):
     return session.execute(select(*cols).limit(100)).mappings().all()
 
 
-@router.delete(
-    "/api/user/deactivate", status_code=204, dependencies=[Depends(require_admin)]
-)
-def soft_delete_user(
-    user_id_to_deactivate: int,
-    admin_id: int = Depends(get_token_user_id),
-    session=Depends(get_session),
-    user_service=Depends(get_user_service),
-):
-    if user_id_to_deactivate == admin_id:
-        raise InvalidCredentials("You cannot deactivate yourself.")
-    user_service.soft_delete_user(user_id_to_deactivate, session)
-
-
 # No session needed here as its for ORM work
 @router.get("/db/health", dependencies=[Depends(require_admin)])
 def status_db(sqlengine=Depends(get_sqlengine)):
@@ -106,3 +92,16 @@ def health_check(
         return {"status": "ok", "checks": checks}
     else:
         raise ServiceUnavailable({"status": "unavailable", "checks": checks})
+
+@router.delete(
+    "/api/user/deactivate", status_code=204, dependencies=[Depends(require_admin)]
+)
+def soft_delete_user(
+    user_id_to_deactivate: int,
+    admin_id: int = Depends(get_token_user_id),
+    session=Depends(get_session),
+    user_service=Depends(get_user_service),
+):
+    if user_id_to_deactivate == admin_id:
+        raise InvalidCredentials("You cannot deactivate yourself.")
+    user_service.soft_delete_user(user_id_to_deactivate, session)
