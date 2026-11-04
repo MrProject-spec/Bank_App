@@ -14,7 +14,7 @@ from bank_api.api.limiter import setup_limiter
 from bank_api.api.user_routes import router as user_router
 
 from .config import load_config, load_redis_config
-from .db.database import create_pool, create_sqla_engine, create_sqla_session_factory
+from .db.database import create_sqla_engine, create_sqla_session_factory
 
 
 def main():
@@ -25,7 +25,6 @@ def main():
 async def my_startup(app: FastAPI):
     # START UP / when cleaning and reseting db
     config = load_config()
-    app.state.pool = create_pool(config)
     app.state.engine = create_sqla_engine(config)
     app.state.session_factory = create_sqla_session_factory(app.state.engine)
     redis_config = load_redis_config()
@@ -41,7 +40,6 @@ async def my_startup(app: FastAPI):
         yield
     finally:
         # SHUTDOWN
-        app.state.pool.close()
         app.state.redis_client.close()
         app.state.engine.dispose()
         print("Application is shutting down.")
