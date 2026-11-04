@@ -40,7 +40,7 @@ class CreateAccount(BaseModel):
     currency: Literal["JPY", "EUR", "USD", "GBP"]
 
 
-@router.post("/api/accounts/create")
+@router.post("/api/account/create")
 @limiter.limit("5/minute")
 def create_account(
     request: Request,
@@ -55,7 +55,7 @@ def create_account(
     return {"message": "Account created."}
 
 
-@router.post("/api/accounts/deposit")
+@router.post("/api/account/deposit")
 @limiter.limit("10/minute")
 def deposit_balance(
     request: Request,
@@ -73,7 +73,7 @@ def deposit_balance(
     return {"message": "Deposit successful"}
 
 
-@router.post("/api/accounts/withdraw")
+@router.post("/api/account/withdraw")
 @limiter.limit("10/minute")
 def withdraw_balance(
     request: Request,
@@ -98,7 +98,7 @@ class TransferAmount(BaseModel):
     transfer_amount: Decimal = Field(gt=0, max_digits=19, decimal_places=4)
 
 
-@router.post("/api/accounts/transfer")
+@router.post("/api/account/transfer")
 @limiter.limit("10/minute")
 def transfer_amount(
     request: Request,

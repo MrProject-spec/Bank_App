@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, EmailStr, Field
 
-from bank_api.api.limiter import limiter
+from bank_api.api.limiter import limiter, local_limiter
 from bank_api.core.security import (
     ACCESS_TOKEN_EXPIRE_MINUTES,
     create_access_token,
@@ -11,8 +11,15 @@ from bank_api.dependencies import get_session, get_user_service
 
 router = APIRouter()
 
+@router.get("/")
+@local_limiter.limit("20/minute")
+def root_page(
+    request: Request,
+):
+    return "Welcome to my page."
 
-@router.get("/api/users/me")
+
+@router.get("/api/user/me")
 @limiter.limit("10/minute")
 def get_info(
     request: Request,
@@ -29,7 +36,7 @@ class CreateUser(BaseModel):
     password: str = Field(min_length=8)
 
 
-@router.post("/api/auth/register")
+@router.post("/api/user/register")
 @limiter.limit("5/minute")
 def create_user(
     request: Request,
@@ -46,7 +53,7 @@ class LoginUser(BaseModel):
     password: str = Field(min_length=8)
 
 
-@router.post("/api/auth/login")
+@router.post("/api/user/auth/login")
 @limiter.limit("3/minute")
 def login_user(
     request: Request,
@@ -68,7 +75,7 @@ def login_user(
     return {"message": "Login successful."}
 
 
-@router.post("/api/auth/logout")
+@router.post("/api/user/auth/logout")
 @limiter.limit("10/minute")
 def logout_user(request: Request, response: Response):
     response.delete_cookie(key="jwt_token", httponly=True, secure=True, samesite="lax")

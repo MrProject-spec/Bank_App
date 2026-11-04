@@ -4,7 +4,7 @@ import pytest
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 
-from bank_api.api.error_handler import InvalidCredentials, UserNotFound
+from bank_api.core.error_handler import InvalidCredentials, UserNotFound
 from bank_api.services.user_services import UserServices
 
 
