@@ -15,7 +15,9 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 30
 
 
 def get_token_user_id(
-    request: Request, session=Depends(get_session), user_service=Depends(get_user_service)
+    request: Request,
+    session=Depends(get_session),
+    user_service=Depends(get_user_service),
 ):
     requested_token = request.cookies.get("jwt_token")
     if not requested_token:

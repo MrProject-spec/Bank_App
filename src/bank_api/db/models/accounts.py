@@ -2,6 +2,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from sqlalchemy import (
+    CHAR,
     BigInteger,
     CheckConstraint,
     DateTime,
@@ -38,7 +39,7 @@ class AccountsDB(Base):
         BigInteger, ForeignKey("users.user_id"), nullable=False
     )
     account_name: Mapped[str] = mapped_column(String(30), nullable=False)
-    currency: Mapped[str] = mapped_column(String(3), nullable=False)
+    currency: Mapped[CHAR] = mapped_column(CHAR(3), nullable=False)
     balance: Mapped[Decimal] = mapped_column(
         Numeric(19, 4), nullable=False, server_default=text("0")
     )
