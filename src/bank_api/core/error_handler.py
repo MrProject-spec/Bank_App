@@ -47,3 +47,19 @@ class DatabaseNotRunning(BankError):
 
 class ServiceUnavailable(BankError):
     status_code = 503
+
+
+class AuthRequired(BankError):
+    status_code = 401
+
+
+class AdminRequired(BankError):
+    status_code = 403
+
+
+class ExpiredSignature(BankError):
+    status_code = 401
+
+
+class InvalidToken(BankError):
+    status_code = 401

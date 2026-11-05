@@ -1,17 +1,25 @@
 from datetime import UTC, datetime, timedelta
 
 import jwt
-from fastapi import Depends, HTTPException, Request
+from fastapi import Depends, Request
 from jwt.exceptions import ExpiredSignatureError, InvalidTokenError
 
-from ..config import load_config
-from ..dependencies import get_session, get_user_service
+from bank_api.config import load_config
+from bank_api.core.error_handler import (
+    AdminRequired,
+    AuthRequired,
+    ExpiredSignature,
+    InvalidToken,
+    UserNotFound,
+)
+from bank_api.dependencies import get_session, get_user_service
 
 config = load_config()
 
 SECRET_KEY = config["JWT_SECRET_KEY"]
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
+INVALID_TOKEN = "Invalid token."
 
 
 def get_token_user_id(
@@ -21,18 +29,18 @@ def get_token_user_id(
 ):
     requested_token = request.cookies.get("jwt_token")
     if not requested_token:
-        raise HTTPException(status_code=401, detail="Authentication required.")
+        raise AuthRequired("Authentication required.")
     try:
         token_load = jwt.decode(requested_token, SECRET_KEY, algorithms=[ALGORITHM])
-    except ExpiredSignatureError:
-        raise HTTPException(status_code=401, detail="Expired token.")
-    except InvalidTokenError:
-        raise HTTPException(status_code=401, detail="Invalid token.")
+    except ExpiredSignatureError as e:
+        raise ExpiredSignature("Expired token.") from e
+    except InvalidTokenError as e:
+        raise InvalidToken(INVALID_TOKEN) from e
     user_id = token_load.get("user_id")
     if user_id is None:
-        raise HTTPException(status_code=401, detail="Invalid token.")
+        raise InvalidToken(INVALID_TOKEN)
     if not user_service.is_active(session, user_id):
-        raise HTTPException(status_code=401, detail="Invalid token.")
+        raise InvalidToken(INVALID_TOKEN)
 
     return user_id
 
@@ -50,13 +58,14 @@ def get_auth_role(
     user_service=Depends(get_user_service),
     authenticated_user_id: int = Depends(get_token_user_id),
 ) -> str:
-
     try:
         return user_service.get_role(session, authenticated_user_id)
-    except ValueError as e:
-        raise HTTPException(status_code=401, detail=str(e))
+    except UserNotFound:
+        raise InvalidToken(
+            "Invalid token."
+        ) from None  # Error will chain to diferent error so someone does not know that user is not found
 
 
 def require_admin(role: str = Depends(get_auth_role)) -> None:
     if role != "admin":
-        raise HTTPException(status_code=403, detail="Admin only.")
+        raise AdminRequired("Admin only.")
