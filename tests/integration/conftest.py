@@ -84,9 +84,7 @@ def make_client():
         )
         assert r.status_code == 200, r.text
 
-        r = client.post(
-            "/api/user/login", json={"email": email, "password": password}
-        )
+        r = client.post("/api/user/login", json={"email": email, "password": password})
         assert r.status_code == 200, r.text
 
         r = client.post(
