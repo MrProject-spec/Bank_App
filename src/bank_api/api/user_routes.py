@@ -54,7 +54,7 @@ class LoginUser(BaseModel):
     password: str = Field(min_length=8)
 
 
-@router.post("/api/user/auth/login")
+@router.post("/api/user/login")
 @limiter.limit("3/minute")
 def login_user(
     request: Request,
@@ -76,7 +76,7 @@ def login_user(
     return {"message": "Login successful."}
 
 
-@router.post("/api/user/auth/logout")
+@router.post("/api/user/logout")
 @limiter.limit("10/minute")
 def logout_user(request: Request, response: Response):
     response.delete_cookie(key="jwt_token", httponly=True, secure=True, samesite="lax")

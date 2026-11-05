@@ -37,7 +37,7 @@ jobs:
 
       - name: Validate Alembic migrations
         # | It tells that indented lines form a multiline shell script. GitHub Actions executes these commands sequentially.
-        # in here we dont start redis, becasue of --no-deps, so db must start manualy
+        # We also in here dont start redis, becasue of --no-deps, so db must start manually
         run: |
           docker compose -p migration-env up -d db
           docker compose -p migration-env run --rm --no-deps server /venv/bin/alembic upgrade head
