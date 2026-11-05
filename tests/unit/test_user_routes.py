@@ -28,7 +28,7 @@ def test_login_user(client):
     user_service.login_auth.return_value = {"user_id": 1}
 
     response = test_client.post(
-        "/api/user/auth/login",
+        "/api/user/login",
         json={
             "email": "test@example.com",
             "password": "password123",
@@ -48,7 +48,7 @@ def test_login_user_return_401(client):
     )
 
     response = test_client.post(
-        "/api/user/auth/login",
+        "/api/user/login",
         json={
             "email": "test@example.com",
             "password": "password123",
@@ -93,5 +93,5 @@ def test_user_info_user_not_found(client):
 
 def test_user_logout(client):
     test_client, _ = client
-    response = test_client.post("/api/user/auth/logout")
+    response = test_client.post("/api/user/logout")
     assert response.status_code == 200

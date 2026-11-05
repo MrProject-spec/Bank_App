@@ -26,7 +26,7 @@ def test_login_user_without_mock(make_client):
     make_client(email="test_user@test.com", password="password123")
     client = TestClient(bank_app)
     response = client.post(
-        "/api/user/auth/login",
+        "/api/user/login",
         json={
             "email": "test_user@test.com",
             "password": "password123",
