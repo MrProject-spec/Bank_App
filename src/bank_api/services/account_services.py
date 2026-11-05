@@ -27,7 +27,6 @@ class AccountServices:
             session, account_account_name, account_currency, authenticated_user_id
         )
 
-
     def deposit_balance(
         self, session, account_id, amount_to_deposit, authenticated_user_id
     ):

@@ -30,6 +30,7 @@ def setup_limiter(bank_app: FastAPI) -> None:
         _rate_limit_exceeded_handler,  # type: ignore[arg-type]
     )
 
+
 def create_redis_obj(redis_config) -> Redis:
     return Redis(
         host=redis_config["redis_host"],
