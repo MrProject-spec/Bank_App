@@ -38,6 +38,8 @@ ENV UV_PROJECT_ENVIRONMENT=/venv
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-install-project --no-dev --no-build
 COPY src ./src
+COPY migrations ./migrations
+COPY alembic.ini ./alembic.ini
 
 # Final stage: minimal runtime image
 FROM dhi.io/python:3.13 AS production
