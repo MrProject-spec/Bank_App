@@ -16,7 +16,7 @@ ENV PATH="/venv/bin:$PATH"
 COPY pyproject.toml uv.lock ./
 
 # Install dependencies without installing the project itself yet
-RUN uv sync --frozen --no-install-project
+RUN uv sync --frozen --no-install-project --no-build
 
 # Copy application source directly from your computer
 COPY . .
@@ -36,8 +36,10 @@ COPY --from=ghcr.io/astral-sh/uv:0.8.15 /uv /uvx /bin/
 WORKDIR /bank_api
 ENV UV_PROJECT_ENVIRONMENT=/venv
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-install-project --no-dev
+RUN uv sync --frozen --no-install-project --no-dev --no-build
 COPY src ./src
+COPY migrations ./migrations
+COPY alembic.ini ./alembic.ini
 
 # Final stage: minimal runtime image
 FROM dhi.io/python:3.13 AS production

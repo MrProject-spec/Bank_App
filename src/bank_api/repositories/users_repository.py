@@ -45,9 +45,7 @@ class UserRepository:
         return session.execute(stmt).scalar_one_or_none() is not None
 
     def is_active(self, session, user_id) -> bool:
-        stmt = (
-            select(UsersDb.user_id)
-            .where(UsersDb.user_id == user_id, UsersDb.deleted_at.is_(None))
+        stmt = select(UsersDb.user_id).where(
+            UsersDb.user_id == user_id, UsersDb.deleted_at.is_(None)
         )
         return session.execute(stmt).first() is not None
-     

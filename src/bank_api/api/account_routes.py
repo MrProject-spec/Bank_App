@@ -50,8 +50,8 @@ def create_account(
     account_service=Depends(get_account_service),
 ):
     account_service.create_account(
-            session, account.account_name, account.currency, authenticated_user_id
-        )
+        session, account.account_name, account.currency, authenticated_user_id
+    )
     return {"message": "Account created."}
 
 
