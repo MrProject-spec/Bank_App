@@ -6,7 +6,6 @@ from sqlalchemy import (
     DateTime,
     Identity,
     String,
-    Text,
     func,
     text,
 )
@@ -26,7 +25,7 @@ class UsersDb(Base):
     )  # Identity is for not specifying Id yourself for new users
     name: Mapped[str] = mapped_column(String(100), nullable=False)
     email: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
-    password: Mapped[str] = mapped_column(Text, nullable=False)
+    password: Mapped[str] = mapped_column(String(100), nullable=False)
     role: Mapped[str] = mapped_column(
         String(10), nullable=False, server_default=text("'user'")
     )  # server default becuase it sets  defualt even if someone directly inserts into db somehting

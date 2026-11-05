@@ -31,5 +31,19 @@ jobs:
       - name: Tests unit + integration
         run: docker compose --profile dev run --rm tests
       
-      - name: Check production image builds
+      - name: Check if production image builds
         run: docker compose build server
+
+      - name: Validate Alembic migrations
+        # | It tells that indented lines form a multiline shell script. GitHub Actions executes these commands sequentially.
+        # in here we dont start redis, becasue of --no-deps, so db must start manualy
+        run: |
+          docker compose -p migration-check up -d db
+          docker compose -p migration-check run --rm --no-deps server alembic upgrade head
+          docker compose -p migration-check run --rm --no-deps server alembic check
+
+      - name: Clean up migration database
+        if: always()
+        run: docker compose -p migration-check down -v --remove-orphans
+
+

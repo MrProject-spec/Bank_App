@@ -27,6 +27,7 @@ def app_lifespan():
     with TestClient(bank_app):
         yield
 
+
 @pytest.fixture(scope="session")
 def engine(app_lifespan):
     return bank_app.state.engine
@@ -45,10 +46,12 @@ def only_test_database(engine):
         name = conn.execute(select(func.current_database())).scalar_one()
     assert name.endswith("_test"), f"Refusing to run tests against {name}"
 
+
 @pytest.fixture(scope="session", autouse=True)
 def create_schema(only_test_database, engine):
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
+
 
 @pytest.fixture(autouse=True)
 def reset_limiter():
@@ -81,7 +84,9 @@ def make_client():
         )
         assert r.status_code == 200, r.text
 
-        r = client.post("/api/user/auth/login", json={"email": email, "password": password})
+        r = client.post(
+            "/api/user/auth/login", json={"email": email, "password": password}
+        )
         assert r.status_code == 200, r.text
 
         r = client.post(

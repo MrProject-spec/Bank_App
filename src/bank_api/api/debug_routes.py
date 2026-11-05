@@ -93,7 +93,10 @@ def health_check(
     else:
         raise ServiceUnavailable({"status": "unavailable", "checks": checks})
 
-@router.delete("/api/user/deactivate", status_code=204, dependencies=[Depends(require_admin)])
+
+@router.delete(
+    "/api/user/deactivate", status_code=204, dependencies=[Depends(require_admin)]
+)
 def soft_delete_user(
     user_id_to_deactivate: int,
     admin_id: int = Depends(get_token_user_id),

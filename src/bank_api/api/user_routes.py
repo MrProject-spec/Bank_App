@@ -11,6 +11,7 @@ from bank_api.dependencies import get_session, get_user_service
 
 router = APIRouter()
 
+
 @router.get("/")
 @local_limiter.limit("20/minute")
 def root_page(

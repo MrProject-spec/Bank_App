@@ -10,30 +10,31 @@ from bank_api.db.models.transactions import TransactionDB
 
 
 class AccountRepository:
-    def get_balance_for_user(self, session, account_id, authenticated_user_id) -> dict | None:
-        stmt = (
-            select(AccountsDB.balance)
-            .where(AccountsDB.account_id == account_id, AccountsDB.user_id == authenticated_user_id)
+    def get_balance_for_user(
+        self, session, account_id, authenticated_user_id
+    ) -> dict | None:
+        stmt = select(AccountsDB.balance).where(
+            AccountsDB.account_id == account_id,
+            AccountsDB.user_id == authenticated_user_id,
         )
         return session.execute(stmt).mappings().one_or_none()
 
     def get_accounts(self, session, authenticated_user_id) -> AccountsDB:
-        stmt = (
-            select(AccountsDB.account_id, AccountsDB.account_name, AccountsDB.currency, AccountsDB.balance)
-            .where(AccountsDB.user_id == authenticated_user_id)
-        )
+        stmt = select(
+            AccountsDB.account_id,
+            AccountsDB.account_name,
+            AccountsDB.currency,
+            AccountsDB.balance,
+        ).where(AccountsDB.user_id == authenticated_user_id)
         return session.execute(stmt).mappings().all()
-        
+
     def create_account(
         self, session, account_name, account_currency, authenticated_user_id
     ) -> None:
-        stmt = (
-            insert(AccountsDB)
-            .values(
-                user_id = authenticated_user_id,
-                account_name = account_name,
-                currency = account_currency
-            )
+        stmt = insert(AccountsDB).values(
+            user_id=authenticated_user_id,
+            account_name=account_name,
+            currency=account_currency,
         )
         session.execute(stmt)
 
