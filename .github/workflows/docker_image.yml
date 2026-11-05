@@ -31,16 +31,17 @@ jobs:
       - name: Tests unit + integration
         run: docker compose --profile dev run --rm tests
       
-      - name: Check if production image builds
-        run: docker compose build server
+        ## Starting setting up prod and also alembic migration tests, it create fully issolated enviro, with this -p migration-check
+      - name: Check if production image builds and also prepare for alembic migration tests
+        run: docker compose -p migration-env build server
 
       - name: Validate Alembic migrations
         # | It tells that indented lines form a multiline shell script. GitHub Actions executes these commands sequentially.
         # in here we dont start redis, becasue of --no-deps, so db must start manualy
         run: |
-          docker compose -p migration-check up -d db
-          docker compose -p migration-check run --rm --no-deps server alembic upgrade head
-          docker compose -p migration-check run --rm --no-deps server alembic check
+          docker compose -p migration-env up -d db
+          docker compose -p migration-env run --rm --no-deps server /venv/bin/alembic upgrade head
+          docker compose -p migration-env run --rm --no-deps server /venv/bin/alembic check
 
       - name: Clean up migration database
         if: always()
