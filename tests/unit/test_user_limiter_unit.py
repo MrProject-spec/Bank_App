@@ -72,13 +72,13 @@ def test_login_limit(client):
     user_service.login_auth.return_value = {"user_id": 1}
     for _ in range(3):
         response = test_client.post(
-            "/api/user/auth/login",
+            "/api/user/login",
             json={"email": "test@example.com", "password": "TestPassword123!"},
         )
         assert response.status_code == 200
         assert response.json() == {"message": "Login successful."}
     response = test_client.post(
-        "/api/user/auth/login",
+        "/api/user/login",
         json={"email": "test@example.com", "password": "TestPassword123!"},
     )
     assert response.status_code == 429
@@ -87,8 +87,8 @@ def test_login_limit(client):
 def test_logout_limit():
     with TestClient(bank_app) as test_client:
         for _ in range(10):
-            response = test_client.post("/api/user/auth/logout")
+            response = test_client.post("/api/user/logout")
             assert response.status_code == 200
 
-        response = test_client.post("/api/user/auth/logout")
+        response = test_client.post("/api/user/logout")
         assert response.status_code == 429
