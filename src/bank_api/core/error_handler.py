@@ -63,3 +63,7 @@ class ExpiredSignature(BankError):
 
 class InvalidToken(BankError):
     status_code = 401
+
+
+class WrongRequest(BankError):
+    status_code = 404

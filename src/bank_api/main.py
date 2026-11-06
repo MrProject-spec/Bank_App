@@ -8,10 +8,10 @@ from bank_api.api.account_routes import router as account_router
 from bank_api.api.debug_routes import router as debug_router
 from bank_api.api.limiter import create_redis_obj, setup_limiter
 from bank_api.api.user_routes import router as user_router
+from bank_api.config import load_config, load_redis_config
 from bank_api.core.error_handler import BankError
-
-from .config import load_config, load_redis_config
-from .db.database import create_sqla_engine, create_sqla_session_factory
+from bank_api.core.logging_config import configurate_logging
+from bank_api.db.database import create_sqla_engine, create_sqla_session_factory
 
 
 def main():
@@ -21,6 +21,7 @@ def main():
 @asynccontextmanager
 async def my_startup(app: FastAPI):
     # START UP / when cleaning and reseting db
+    configurate_logging()
     config = load_config()
     redis_config = load_redis_config()
     app.state.engine = create_sqla_engine(config)
