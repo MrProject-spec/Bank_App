@@ -45,6 +45,6 @@ jobs:
 
       - name: Clean up migration database
         if: always()
-        run: docker compose -p migration-check down -v --remove-orphans
+        run: docker compose -p migration-env down -v --remove-orphans
 
 
