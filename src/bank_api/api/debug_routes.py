@@ -105,4 +105,4 @@ def soft_delete_user(
 ):
     if user_id_to_deactivate == admin_id:
         raise InvalidCredentials("You cannot deactivate yourself.")
-    user_service.soft_delete_user(user_id_to_deactivate, session)
+    user_service.soft_delete_user(session, user_id_to_deactivate)

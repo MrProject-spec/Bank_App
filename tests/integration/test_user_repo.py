@@ -42,7 +42,7 @@ def test_get_role_valid(session):
 
 def test_deactivate_user_valid(session):
     user_id = make_user_sqla(session, "placeholder-hash", "filler", "filler@test.com")
-    r = user_repo.soft_delete_user(user_id, session)
+    r = user_repo.soft_delete_user(session, user_id)
     assert r is True
 
 

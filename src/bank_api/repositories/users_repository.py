@@ -35,7 +35,7 @@ class UserRepository:
         )
         return session.execute(stmt).mappings().one_or_none()
 
-    def soft_delete_user(self, user_id_to_delete, session) -> bool:
+    def soft_delete_user(self, session, user_id_to_delete) -> bool:
         stmt = (
             update(UsersDb)
             .where(UsersDb.user_id == user_id_to_delete, UsersDb.deleted_at.is_(None))
