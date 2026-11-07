@@ -43,7 +43,7 @@ HIDDEN_COL = {"password"}
 def get_tables(info: str = "users", session: Session = Depends(get_session)):
     model = ALLOWED_TABLES.get(info)
     if model is None:
-        logger.info("Table for %s was not found", info)
+        logger.info("Table for was not found")
         raise TableNotFound("Table not found.")
     cols = [
         c for c in model.__table__.c if c.name not in HIDDEN_COL
