@@ -1,10 +1,10 @@
 from fastapi import Request
 from redis import Redis
 
-from .repositories.account_repository import AccountRepository
-from .repositories.users_repository import UserRepository
-from .services.account_services import AccountServices
-from .services.user_services import UserServices
+from bank_api.repositories.account_repository import AccountRepository
+from bank_api.repositories.users_repository import UserRepository
+from bank_api.services.account_services import AccountServices
+from bank_api.services.user_services import UserServices
 
 
 def get_sqlengine(request: Request):

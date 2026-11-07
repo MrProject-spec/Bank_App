@@ -37,12 +37,13 @@ def test_get_login_r_none(session):
 def test_get_role_valid(session):
     user_id = make_user_sqla(session, "placeholder-hash", "filler", "filler@test.com")
     r = user_repo.get_role(session, user_id)
+    assert r is not None
     assert r["role"] == "user"
 
 
 def test_deactivate_user_valid(session):
     user_id = make_user_sqla(session, "placeholder-hash", "filler", "filler@test.com")
-    r = user_repo.soft_delete_user(user_id, session)
+    r = user_repo.soft_delete_user(session, user_id)
     assert r is True
 
 
