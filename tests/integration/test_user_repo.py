@@ -37,6 +37,7 @@ def test_get_login_r_none(session):
 def test_get_role_valid(session):
     user_id = make_user_sqla(session, "placeholder-hash", "filler", "filler@test.com")
     r = user_repo.get_role(session, user_id)
+    assert r is not None
     assert r["role"] == "user"
 
 
