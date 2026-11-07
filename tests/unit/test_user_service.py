@@ -10,7 +10,7 @@ from bank_api.services.user_services import UserServices
 
 def test_get_info_valid():
     user_repo = MagicMock()
-    conn = MagicMock()
+    session = MagicMock()
     user_repo.get_user_info.return_value = {
         "user_id": "1",
         "name": "John",
@@ -18,7 +18,7 @@ def test_get_info_valid():
         "role": "user",
     }
     user_service = UserServices(user_repo)
-    assert user_service.get_info(conn, 1) == {
+    assert user_service.get_info(session, 1) == {
         "user_id": "1",
         "name": "John",
         "email": "text@example.com",
@@ -28,11 +28,11 @@ def test_get_info_valid():
 
 def test_get_info_value_error():
     user_repo = MagicMock()
-    conn = MagicMock()
+    session = MagicMock()
     user_service = UserServices(user_repo)
     user_repo.get_user_info.return_value = None
     with pytest.raises(UserNotFound, match="User not found."):
-        user_service.get_info(conn, 1)
+        user_service.get_info(session, 1)
 
 
 def test_create_user_wrong_passw():
@@ -50,16 +50,16 @@ def test_create_user_wrong_passw():
 
 def test_login_invalid_email():
     user_repo = MagicMock()
-    conn = MagicMock()
+    session = MagicMock()
     user_service = UserServices(user_repo)
     user_repo.get_login.return_value = None
     with pytest.raises(InvalidCredentials, match="Invalid email or password."):
-        user_service.login_auth(conn, "Jx@test.com", "ads2aw13")
+        user_service.login_auth(session, "Jx@test.com", "ads2aw13")
 
 
 def test_login_new_hash():
     user_repo = MagicMock()
-    conn = MagicMock()
+    session = MagicMock()
     user_service = UserServices(user_repo)
     user_repo.get_login.return_value = {
         "user_id": 1,
@@ -71,13 +71,13 @@ def test_login_new_hash():
         patch.object(PasswordHasher, "check_needs_rehash", return_value=True),
         patch.object(PasswordHasher, "hash", return_value="new_hash"),
     ):
-        result = user_service.login_auth(conn, "Jx@test.com", "ads2aw13")
+        result = user_service.login_auth(session, "Jx@test.com", "ads2aw13")
     assert result == user_repo.get_login.return_value
 
 
 def test_login_invalid_verify():
     user_repo = MagicMock()
-    conn = MagicMock()
+    session = MagicMock()
     user_service = UserServices(user_repo)
     user_repo.get_login.return_value = {"password": "some_hashed_password"}
 
@@ -85,40 +85,40 @@ def test_login_invalid_verify():
         patch.object(PasswordHasher, "verify", side_effect=VerifyMismatchError),
         pytest.raises(InvalidCredentials, match="Invalid email or password."),
     ):
-        user_service.login_auth(conn, "josh@test.com", "wrong_password")
+        user_service.login_auth(session, "josh@test.com", "wrong_password")
 
 
 def test_get_role_valid():
     user_repo = MagicMock()
-    conn = MagicMock()
+    session = MagicMock()
     user_service = UserServices(user_repo)
     user_repo.get_role.return_value = {"role": "user"}
-    r = user_service.get_role(conn, 1)
+    r = user_service.get_role(session, 1)
     assert r == "user"
 
 
 def test_get_role_no_user():
     user_repo = MagicMock()
-    conn = MagicMock()
+    session = MagicMock()
     user_service = UserServices(user_repo)
     user_repo.get_role.return_value = None
     with pytest.raises(UserNotFound, match="User not found."):
-        user_service.get_role(conn, 2)
+        user_service.get_role(session, 2)
 
 
 def test_deact_valid():
     user_repo = MagicMock()
-    conn = MagicMock()
+    session = MagicMock()
     user_service = UserServices(user_repo)
     user_repo.soft_delete_user.return_value = True
-    user_service.soft_delete_user(1, conn)
-    user_repo.soft_delete_user.assert_called_once_with(1, conn)
+    user_service.soft_delete_user(session, 1)
+    user_repo.soft_delete_user.assert_called_once_with(session, 1)
 
 
 def test_deact_value_error():
     user_repo = MagicMock()
-    conn = MagicMock()
+    session = MagicMock()
     user_service = UserServices(user_repo)
     user_repo.soft_delete_user.return_value = None
     with pytest.raises(UserNotFound, match="User to deactivate not found."):
-        user_service.soft_delete_user(1, conn)
+        user_service.soft_delete_user(session, 1)

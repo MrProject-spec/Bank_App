@@ -14,6 +14,7 @@ from bank_api.db.models.transactions import TransactionDB
 
 logger = logging.getLogger(__name__)
 
+
 class AccountRepository:
     def get_balance_for_user(
         self, session, account_id, authenticated_user_id
@@ -57,7 +58,9 @@ class AccountRepository:
         result = session.execute(stmt)
 
         if result.rowcount == 0:
-            logger.warning("Account not found (deposit_balance) for account_id=%s", account_id)
+            logger.warning(
+                "Account not found (deposit_balance) for account_id=%s", account_id
+            )
             raise AccountNotFound("Account not found.")
         stmtt = insert(TransactionDB).values(
             from_account=None,
@@ -88,7 +91,9 @@ class AccountRepository:
                 )
             ).first()
             if exists is None:
-                logger.warning("Account not found (withdraw_balance) for account_id=%s", account_id)
+                logger.warning(
+                    "Account not found (withdraw_balance) for account_id=%s", account_id
+                )
                 raise AccountNotFound("Account not found.")
             logger.info("Account account_id=%s has inssuficient funds", account_id)
             raise InsufficientFunds("Insufficient funds.")
@@ -123,18 +128,28 @@ class AccountRepository:
         ).all()
 
         if len(accounts) != 2:
-            logger.warning("Account not found (transfer_from_to) for account_id=%s", transfer_acc_from)
+            logger.warning(
+                "Account not found (transfer_from_to) for account_id=%s",
+                transfer_acc_from,
+            )
             raise AccountNotFound("One or both accounts do not exist.")
 
         if accounts[0].currency != accounts[1].currency:
-            logger.info("Transfere attempt between different currencies for account_id=%s and account=%s", transfer_acc_from, transfer_acc_to)
+            logger.info(
+                "Transfere attempt between different currencies for account_id=%s and account=%s",
+                transfer_acc_from,
+                transfer_acc_to,
+            )
             raise InvalidTransfere("Cannot transfer between different currencies.")
 
         check = {row.account_id: row for row in accounts}
         source = check.get(transfer_acc_from)
 
         if source is None or source.user_id != authenticated_user_id:
-            logger.warning("Attempt to transfere amount from not own account to account_id=%s", transfer_acc_to)
+            logger.warning(
+                "Attempt to transfere amount from not own account to account_id=%s",
+                transfer_acc_to,
+            )
             raise WrongRequest("Bad request.")
 
         result = session.execute(
@@ -148,7 +163,10 @@ class AccountRepository:
         )
 
         if result.rowcount != 1:
-            logger.info("Account account_id=%s has inssuficient funds to tranfere amount", transfer_acc_from)
+            logger.info(
+                "Account account_id=%s has inssuficient funds to tranfere amount",
+                transfer_acc_from,
+            )
             raise InsufficientFunds("Insufficient funds.")
 
         session.execute(
