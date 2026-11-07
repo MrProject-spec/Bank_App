@@ -28,6 +28,7 @@ RUN find . -name "*.py" -exec chmod -x {} +
 EXPOSE 8000
 
 # Run the application.
+# Making ASGI server for connecting FastAPI
 CMD ["/venv/bin/python3", "-m", "uvicorn", "bank_api.main:bank_app", "--host=0.0.0.0", "--port=8000"]
 
 # Prod build stage: same steps, but without dev tools
@@ -48,4 +49,5 @@ ENV PYTHONPATH=/bank_api/src
 COPY --from=prod-build /venv /venv
 COPY --from=prod-build /bank_api /bank_api
 EXPOSE 8000
+# Making ASGI server for connecting FastAPI
 CMD ["/venv/bin/python3", "-m", "uvicorn", "bank_api.main:bank_app", "--host=0.0.0.0", "--port=8000"]

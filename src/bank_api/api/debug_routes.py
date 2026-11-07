@@ -1,3 +1,5 @@
+import logging
+
 import psycopg
 from fastapi import APIRouter, Depends, Request
 from psycopg_pool import PoolTimeout
@@ -25,6 +27,8 @@ from bank_api.dependencies import (
     get_user_service,
 )
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter()
 
 ALLOWED_TABLES = {
@@ -39,6 +43,7 @@ HIDDEN_COL = {"password"}
 def get_tables(info: str = "users", session: Session = Depends(get_session)):
     model = ALLOWED_TABLES.get(info)
     if model is None:
+        logger.info("Table for was not found")
         raise TableNotFound("Table not found.")
     cols = [
         c for c in model.__table__.c if c.name not in HIDDEN_COL
@@ -58,6 +63,7 @@ def status_db(sqlengine=Depends(get_sqlengine)):
         psycopg.Error,
         PoolTimeout,
     ):  # This psy eeror can be romoved after full migration
+        logger.exception("Database health check failed")
         raise DatabaseNotRunning({"status": "error", "database": "unavailable"})
 
 
@@ -91,6 +97,7 @@ def health_check(
     if all(status == "ok" for status in checks.values()):
         return {"status": "ok", "checks": checks}
     else:
+        logger.exception("Health check failed, database or redis is down")
         raise ServiceUnavailable({"status": "unavailable", "checks": checks})
 
 
@@ -104,5 +111,8 @@ def soft_delete_user(
     user_service=Depends(get_user_service),
 ):
     if user_id_to_deactivate == admin_id:
+        logger.exception(
+            "Admin attempt to deactivate yourself for user_id=%s", user_id_to_deactivate
+        )
         raise InvalidCredentials("You cannot deactivate yourself.")
-    user_service.soft_delete_user(user_id_to_deactivate, session)
+    user_service.soft_delete_user(session, user_id_to_deactivate)
