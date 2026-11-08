@@ -46,6 +46,7 @@ class AccountServices:
         self.account_repo.create_account(
             session, account_account_name, account_currency, authenticated_user_id
         )
+        session.commit()
 
     def deposit_balance(
         self,
@@ -64,6 +65,7 @@ class AccountServices:
         self.account_repo.deposit_balance(
             session, account_id, amount_to_deposit, authenticated_user_id
         )
+        session.commit()
 
     def withdraw_balance(
         self,
@@ -82,6 +84,7 @@ class AccountServices:
         self.account_repo.withdraw_balance(
             session, account_id, amount_to_withdraw, authenticated_user_id
         )
+        session.commit()
 
     def transfer_from_to(
         self,
@@ -108,3 +111,4 @@ class AccountServices:
             transfer_acc_to,
             authenticated_user_id,
         )
+        session.commit()

@@ -39,6 +39,7 @@ class UserServices:
         hashed_password = ph.hash(user_password)
         try:
             self.user_repo.create_user(session, user_name, user_email, hashed_password)
+            session.commit()
         except IntegrityError as e:
             if isinstance(e.orig, UniqueViolation):
                 # inegrity error is wrapper for psycorp driver errors, so here we unwrap it
@@ -74,6 +75,7 @@ class UserServices:
             self.user_repo.update_login(
                 session, temp_user_info["user_id"], new_hashed_password
             )
+            session.commit()
 
         return temp_user_info
 
@@ -94,6 +96,7 @@ class UserServices:
                 "Deactivation user not found for user_id=%s", user_id_to_deactivate
             )
             raise UserNotFound("User to deactivate not found.")
+        session.commit()
 
     def is_active(self, session: Session, user_id: int) -> bool:
         return self.user_repo.is_active(session, user_id)
