@@ -3,6 +3,7 @@ name: Main Workflow
 on:
   pull_request:
     branches: [ "main" ]
+  workflow_dispatch:
 
 # this var needs to be set bc git actions: fresh machine,doesn't automatically have local environment or configuration files
 env:
@@ -37,6 +38,9 @@ jobs:
         uses: SonarSource/sonarqube-scan-action@v7 
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.verbose=true
       
         ## Starting setting up prod and also alembic migration tests, it create fully issolated enviro, with this -p migration-check
       - name: Check if production image builds and also prepare for alembic migration tests
