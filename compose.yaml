@@ -56,9 +56,13 @@ services:
     build:
       context: .
       target: builder
-    command: /venv/bin/python -m pytest -x -vv
+    # -x Stops immediately when the first test fails. -vv Enables very verbose output, showing detailed test names and results.
+    command: /venv/bin/python -m pytest -x -vv --cov --cov-report=xml:/backend_bank_app/coverage/coverage.xml
     environment:
       <<: *app-environment
+    # Right side is path for export of cov inside container
+    volumes:
+      - ./coverage:/backend_bank_app/coverage
     depends_on:
       redis:
         condition: service_healthy
