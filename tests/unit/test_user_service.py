@@ -79,7 +79,10 @@ def test_login_invalid_verify():
     user_repo = MagicMock()
     session = MagicMock()
     user_service = UserServices(user_repo)
-    user_repo.get_login.return_value = {"password": "some_hashed_password", "user_id" : 1}
+    user_repo.get_login.return_value = {
+        "password": "some_hashed_password",
+        "user_id": 1,
+    }
 
     with (
         patch.object(PasswordHasher, "verify", side_effect=VerifyMismatchError),
