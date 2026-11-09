@@ -44,7 +44,7 @@ COPY alembic.ini ./alembic.ini
 
 # Final stage: minimal runtime image
 FROM dhi.io/python:3.13 AS production
-WORKDIR /bank_app
+WORKDIR /backend_bank_app
 ENV PYTHONPATH=/backend_bank_app/src
 COPY --from=prod-build /venv /venv
 COPY --from=prod-build /backend_bank_app /backend_bank_app
