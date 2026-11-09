@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 authors = [
-    { name = "Michal B", email = "bennar.michal2@gmail.com" }
+    { name = "Michal B", email = "X" }
 ]
 requires-python = ">=3.13"
 dependencies = [
@@ -41,7 +41,6 @@ dev = [
     "ruff>=0.17.2",
 ]
 
-
 # Ignore FastApi depends, dependancy injection ignore
 [tool.ruff.lint]
 ignore = ["B008"]
@@ -49,3 +48,10 @@ ignore = ["B008"]
 [tool.pyright]
 pythonVersion = "3.13"
 typeCheckingMode = "standard"
+
+# This is for test coverage, to be more accurate and be usable with docker containers, better quality.. 
+# compose is however the one creating report 
+[tool.coverage.run]
+source = ["bank_api"]
+branch = true
+relative_files = true
