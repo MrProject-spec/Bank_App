@@ -1,14 +1,14 @@
 import os
 from pathlib import Path
 
-from bank_api.db.models import transactions
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 # import every model module so they register on Base.metadata,
 # even if the import looks unused
-from bank_api.db.models import accounts
-from bank_api.db.models import users  # noqa: F401
+from bank_api.db.models import (
+    users,  # noqa: F401
+)
 from bank_api.db.models.base_model import Base
 
 os.environ["REDIS_URL"] = "memory://"
@@ -18,7 +18,7 @@ os.environ.setdefault("JWT_SECRET_KEY", "test-secret-key-for-pytest-only-1234567
 import pytest
 from fastapi.testclient import TestClient
 
-import bank_api as bank_api
+import bank_api
 from bank_api.main import bank_app
 
 SCHEMA = Path(bank_api.__file__).parent / "db" / "schema.sql"
