@@ -13,7 +13,7 @@ x-app-environment: &app-environment
 
 
 services:
-  server:
+  backend_service:
     build:
       context: .
       target: production
@@ -23,12 +23,12 @@ services:
       <<: *app-environment
 
     depends_on:
-      redis:
+      redis_service:
         condition: service_healthy
-      db:
+      db_service:
         condition: service_healthy
 
-  db:
+  db_service:
     image: postgres:18.6
     environment:
       POSTGRES_DB: ${DB_NAME}
@@ -42,7 +42,7 @@ services:
       timeout: 5s
       retries: 5
 
-  redis:
+  redis_service:
     image: redis:8
     restart: unless-stopped
     healthcheck:
@@ -51,7 +51,7 @@ services:
       timeout: 3s
       retries: 10
 
-  tests:
+  tests_service:
     profiles: ["dev"]
     build:
       context: .
@@ -64,12 +64,12 @@ services:
     volumes:
       - ./coverage:/backend_bank_app/coverage
     depends_on:
-      redis:
+      redis_service:
         condition: service_healthy
-      db:
+      db_service:
         condition: service_healthy
 
-  ruff:
+  ruff_service:
     profiles: ["dev"]
     build:
       context: .
@@ -77,7 +77,7 @@ services:
     command: ruff check .
     environment:
       <<: *app-environment
-  pyright:
+  pyright_service:
     profiles: ["dev"]
     build:
       context: .
