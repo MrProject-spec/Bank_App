@@ -14,6 +14,9 @@ env:
 
 jobs:
   test:
+    defaults:
+      run:
+        working-directory: backend 
     runs-on: ubuntu-latest
     name: Lint, type-check and test
     steps:
@@ -36,6 +39,8 @@ jobs:
 
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@v7 
+        with:
+          projectBaseDir: backend
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       
