@@ -2,9 +2,10 @@ import os
 from logging.config import fileConfig
 
 from alembic import context
-from bank_api.db.models.base_model import Base
 from dotenv import load_dotenv
 from sqlalchemy import URL, engine_from_config, pool
+
+from bank_api.db.models.base_model import Base
 
 # So it will input local env variables
 load_dotenv()
