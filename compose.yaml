@@ -1,21 +1,21 @@
 name: bank_app
 
 x-app-environment: &app-environment
-  DB_HOST: db
+  DB_HOST: db_service
   DB_PORT: 5432
   DB_NAME: ${DB_NAME} 
   DB_USER: ${DB_USER} 
   DB_PASSWORD: ${DB_PASSWORD}
   JWT_SECRET_KEY: ${JWT_SECRET_KEY}
   USE_REDIS: true
-  REDIS_HOST: redis
+  REDIS_HOST: redis_service
   REDIS_PORT: 6379
 
 
 services:
   backend_service:
     build:
-      context: .
+      context: ./backend
       target: production
     ports:
       - "8000:8000"
@@ -54,7 +54,7 @@ services:
   tests_service:
     profiles: ["dev"]
     build:
-      context: .
+      context: ./backend
       target: builder
     # -x Stops immediately when the first test fails. -vv Enables very verbose output, showing detailed test names and results.
     command: /venv/bin/python -m pytest -x -vv --cov --cov-report=xml:/backend_bank_app/coverage/coverage.xml
@@ -62,7 +62,7 @@ services:
       <<: *app-environment
     # Right side is path for export of cov inside container
     volumes:
-      - ./coverage:/backend_bank_app/coverage
+      - ./backend/coverage:/backend_bank_app/coverage
     depends_on:
       redis_service:
         condition: service_healthy
@@ -72,7 +72,7 @@ services:
   ruff_service:
     profiles: ["dev"]
     build:
-      context: .
+      context: ./backend
       target: builder
     command: ruff check .
     environment:
@@ -80,7 +80,7 @@ services:
   pyright_service:
     profiles: ["dev"]
     build:
-      context: .
+      context: ./backend
       target: builder
     command: pyright
     environment:
