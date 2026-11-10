@@ -26,19 +26,20 @@ jobs:
           fetch-depth: 0
 
       - name: Build dev image
-        run: docker compose --profile dev build ruff pyright tests
+        run: docker compose --profile dev build ruff_service pyright_service tests_service
         
       - name: Ruff lint
-        run: docker compose --profile dev run --rm --no-deps ruff
+        run: docker compose --profile dev run --rm --no-deps ruff_service
 
       - name: Pyright
-        run: docker compose --profile dev run --rm --no-deps pyright
+        run: docker compose --profile dev run --rm --no-deps pyright_service
 
       - name: Tests unit + integration
-        run: docker compose --profile dev run --rm tests
+        run: docker compose --profile dev run --rm tests_service
 
       - name: SonarQube Scan
         uses: SonarSource/sonarqube-scan-action@v7 
+        # with sonar you have to specifiz workdir, becausae default is not working for sonar
         with:
           projectBaseDir: backend
         env:
@@ -46,16 +47,16 @@ jobs:
       
         ## Starting setting up prod and also alembic migration tests, it create fully issolated enviro, with this -p migration-check
       - name: Check if production image builds and also prepare for alembic migration tests
-        run: docker compose -p migration-env build server
+        run: docker compose -p migration-env build backend_service
 
       - name: Validate Alembic migrations
         # | It tells that indented lines form a multiline shell script. GitHub Actions executes these commands sequentially.
         # We also in here dont start redis, becasue of --no-deps, so db must start manually
         # --wait needed as migration wants to connect to db however it cant if fast
         run: |
-          docker compose -p migration-env up -d --wait db 
-          docker compose -p migration-env run --rm --no-deps server /venv/bin/alembic upgrade head
-          docker compose -p migration-env run --rm --no-deps server /venv/bin/alembic check
+          docker compose -p migration-env up -d --wait db_service 
+          docker compose -p migration-env run --rm --no-deps backend_service /venv/bin/alembic upgrade head
+          docker compose -p migration-env run --rm --no-deps backend_service /venv/bin/alembic check
 
       - name: Clean up migration database
         if: always()
