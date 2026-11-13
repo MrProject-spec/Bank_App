@@ -11,6 +11,7 @@ from bank_api.dependencies import user_service
 from bank_api.main import bank_app
 from tests.integration.helpers import get_account_id, set_balance
 
+from decimal import Decimal
 
 def test_integrated_account_balance(make_client):
     test_user = make_client(email="test_user@test.com", password="password123")
@@ -19,7 +20,44 @@ def test_integrated_account_balance(make_client):
         "/api/account/balance", params={"account_id": get_account_id(test_user)}
     )
     assert response.status_code == 200, response.text
-    assert response.json() == {"balance": 100}
+    assert response.json()["balance"] == Decimal("100")
+
+
+
+def test_valid_transfer(make_client):
+    test_user_one = make_client(email="test_user1@test.com", password="password123")
+    test_user_two = make_client(email="test_user2@test.com", password="password123")
+    set_balance(test_user_one, 200)
+    set_balance(test_user_two, 100)
+    response = test_user_one.post(
+        "/api/account/transfer",
+        json={
+            "acc_from": get_account_id(test_user_one),
+            "acc_to": get_account_id(test_user_two),
+            "transfer_amount": 10,
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert test_user_one.get("/api/account/balance", params={"account_id" : get_account_id(test_user_one)}).json()["balance"] == Decimal("190")
+    assert test_user_two.get("/api/account/balance", params={"account_id" : get_account_id(test_user_two)}).json()["balance"] == Decimal("110")
+
+
+def test_transfer_from_wrong_account(make_client):
+    test_user_one = make_client(email="test_user1@test.com", password="password123")
+    test_user_two = make_client(email="test_user2@test.com", password="password123")
+    set_balance(test_user_one, 200)
+    set_balance(test_user_two, 100)
+    response = test_user_one.post(
+        "/api/account/transfer",
+        json={
+            "acc_from": get_account_id(test_user_two),
+            "acc_to": get_account_id(test_user_one),
+            "transfer_amount": 10,
+        },
+    )
+    assert response.status_code == 404, response.text
+    assert test_user_one.get("/api/account/balance", params={"account_id" : get_account_id(test_user_one)}).json()["balance"] == Decimal("200")
+    assert test_user_two.get("/api/account/balance", params={"account_id" : get_account_id(test_user_two)}).json()["balance"] == Decimal("100")
 
 
 def test_login_user_without_mock(make_client):
@@ -48,7 +86,6 @@ def test_register_duplicate_email_returns_409(make_client):
             "password": "123456789",
         },
     )
-
     assert response.status_code == 409
     assert response.json()["detail"] == "Email already registered."
 
