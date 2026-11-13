@@ -5,13 +5,14 @@ from fastapi.testclient import TestClient
 
 os.environ["REDIS_URL"] = "memory://"
 
+from decimal import Decimal
+
 from bank_api.api.user_routes import CreateUser
 from bank_api.core.error_handler import EmailAlreadyRegistered
 from bank_api.dependencies import user_service
 from bank_api.main import bank_app
 from tests.integration.helpers import get_account_id, set_balance
 
-from decimal import Decimal
 
 def test_integrated_account_balance(make_client):
     test_user = make_client(email="test_user@test.com", password="password123")
@@ -20,8 +21,7 @@ def test_integrated_account_balance(make_client):
         "/api/account/balance", params={"account_id": get_account_id(test_user)}
     )
     assert response.status_code == 200, response.text
-    assert response.json()["balance"] == Decimal("100")
-
+    assert response.json()["balance"] == Decimal(100)
 
 
 def test_valid_transfer(make_client):
@@ -38,8 +38,12 @@ def test_valid_transfer(make_client):
         },
     )
     assert response.status_code == 200, response.text
-    assert test_user_one.get("/api/account/balance", params={"account_id" : get_account_id(test_user_one)}).json()["balance"] == Decimal("190")
-    assert test_user_two.get("/api/account/balance", params={"account_id" : get_account_id(test_user_two)}).json()["balance"] == Decimal("110")
+    assert test_user_one.get(
+        "/api/account/balance", params={"account_id": get_account_id(test_user_one)}
+    ).json()["balance"] == Decimal(190)
+    assert test_user_two.get(
+        "/api/account/balance", params={"account_id": get_account_id(test_user_two)}
+    ).json()["balance"] == Decimal(110)
 
 
 def test_transfer_from_wrong_account(make_client):
@@ -56,8 +60,12 @@ def test_transfer_from_wrong_account(make_client):
         },
     )
     assert response.status_code == 404, response.text
-    assert test_user_one.get("/api/account/balance", params={"account_id" : get_account_id(test_user_one)}).json()["balance"] == Decimal("200")
-    assert test_user_two.get("/api/account/balance", params={"account_id" : get_account_id(test_user_two)}).json()["balance"] == Decimal("100")
+    assert test_user_one.get(
+        "/api/account/balance", params={"account_id": get_account_id(test_user_one)}
+    ).json()["balance"] == Decimal(200)
+    assert test_user_two.get(
+        "/api/account/balance", params={"account_id": get_account_id(test_user_two)}
+    ).json()["balance"] == Decimal(100)
 
 
 def test_login_user_without_mock(make_client):
