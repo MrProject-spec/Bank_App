@@ -16,3 +16,6 @@ wheels/
 .coverage
 .coverage.*
 htmlcov/
+
+# Node modules frontend
+node_modules/
