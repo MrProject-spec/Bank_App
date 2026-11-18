@@ -12,7 +12,17 @@ x-app-environment: &app-environment
   REDIS_PORT: 6379
 
 
+volumes:
+  db-data:
+
+networks:
+  backend_net:
+  frontend_net:
+
+
+
 services:
+  # BACKEND
   backend_service:
     build:
       context: ./backend
@@ -21,6 +31,10 @@ services:
       - "8000:8000"
     environment:
       <<: *app-environment
+
+    networks:
+      - backend_net
+      - frontend_net
 
     depends_on:
       redis_service:
@@ -42,6 +56,10 @@ services:
       timeout: 5s
       retries: 5
 
+    networks:
+      - backend_net
+
+
   redis_service:
     image: redis:8
     restart: unless-stopped
@@ -50,6 +68,9 @@ services:
       interval: 2s
       timeout: 3s
       retries: 10
+    networks:
+      - backend_net
+
 
   tests_service:
     profiles: ["dev"]
@@ -68,6 +89,8 @@ services:
         condition: service_healthy
       db_service:
         condition: service_healthy
+    networks:
+      - backend_net
 
   ruff_service:
     profiles: ["dev"]
@@ -77,6 +100,9 @@ services:
     command: ruff check .
     environment:
       <<: *app-environment
+    networks:
+      - backend_net
+    
   pyright_service:
     profiles: ["dev"]
     build:
@@ -85,6 +111,21 @@ services:
     command: pyright
     environment:
       <<: *app-environment
+    networks:
+      - backend_net
 
-volumes:
-  db-data:
+  # FRONTEND
+  # Nngingx unprivileged is exposing on port 8080 not on 80 (which is reserved for root access)
+  frontend_service:
+    image: nginxinc/nginx-unprivileged:alpine
+    restart: unless-stopped
+    ports:
+      - "8080:8080" 
+    volumes:
+      - ./frontend/public:/usr/share/nginx/html:ro
+    networks:
+      - frontend_net
+    depends_on:
+      - backend_service
+    
+  

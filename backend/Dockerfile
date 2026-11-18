@@ -1,4 +1,6 @@
 # syntax=docker/dockerfile:1
+# use the latest stable 1.x version of the Dockerfile syntax.
+
 
 # Use the dev image to build and install dependencies.
 FROM dhi.io/python:3.13-dev AS builder
