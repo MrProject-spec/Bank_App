@@ -3,6 +3,11 @@ name: Main Workflow
 on:
   pull_request:
     branches: [ "main" ]
+  # So CI wont run if fronend changed, no wasting CI time
+    paths:
+    - "backend/**"
+    - "compose.yml"
+    - ".github/workflows/docker_image.yml" 
   workflow_dispatch:
 
 # this var needs to be set bc git actions: fresh machine,doesn't automatically have local environment or configuration files

@@ -4,71 +4,76 @@
     --grey-30: #696e79;
     --grey-120: #e2e3e7;
     --neon-10: #06a6c2;
-    --button-radius: 20px
+    --button-radius: 20px;
+    --font-basic-size: 16px;
 }
 
 * {
     box-sizing: border-box;
 }
 
+html {
+    min-height: 100%;
+    background: #1a1d2b url("../images/login-1.jpg") center / cover no-repeat;
+}
+
 body {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
 
-    min-height: 100vh;
-
-
+    min-height: 100dvh;
+    margin: 0;
+    padding-bottom: 20vh;
 
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    font-size: 16px;
+    font-size: var(--font-basic-size);
     font-weight: 600;
     color: var(--grey-120);
 
-    background-color: var(--grey-11);
+
 }
 
 
 .login-card {
     display: flex;
-    flex: 1;
+    flex: 0 1;
     flex-direction: column;
     align-items: center;
     justify-content: center;
 
     width: 100%;
-    max-width: 2400px;
-    padding-right: 20px;
-    padding-bottom: 40vh;
-    padding-left: 20px;
-    border-right: 1px solid var(--grey-30);
-    border-left: 1px solid var(--grey-30);
+    max-width: 260px;
+    padding: 7vh 20px 20vh;
+    border: 2px solid var(--grey-11);
+    border-radius: 10px;
 
-    background-color: var(--grey-16);
+    background-color:  #292c310d;
+    backdrop-filter: blur(12px);
 }
 
 
 #login-form {
     display: flex;
     flex-direction: column;
-    gap: 15px;
+    gap: 20px;
     align-items: center;
 
     width: 100%;
-    max-width: 400px;
+    max-width: 260px;
 }
 
 .email, .password {
     position: relative;
-
     display: block;
     flex-direction: row;
 
     width: 100%;
     max-width: 300px;
-    padding: 0.3em 0.6em 0.5em;
+    padding: 0;
 
-    font-size: 16px;
+    font-size: var(--font-basic-size);
     font-weight: 400;
 
     transition: transform 0.15s, background-color 0.15s;
@@ -78,23 +83,24 @@ body {
 .email:focus-within, .password:focus-within{
     transform: scale(1.1);
     border-radius: 2px;
-    background-color: #51678e;
+    background-color: var(--grey-120);
 }
 
 .email input::placeholder, .password input::placeholder {
-    font-size: 16px;
+    font-size: var(--font-basic-size);
     font-weight: 400;
-    color: #a1a6edc3;
+    color: #353dadc3;
 }
 
 .email input,
 .password input {
     width: 100%;
-    padding-left: 40px;
+    padding: .3em 0.3em 0.5em;
+    padding-left: 35px;
     border: none;
-
+    
     font: inherit;
-    color: var(--grey-120);
+    color: var(--grey-11);
     
     background-color: transparent;
     background-repeat: no-repeat;           
@@ -114,7 +120,7 @@ body {
     left: 0;
 
     height: 8px;
-    border: 1px solid var(--grey-120);
+    border: 2px solid black;
     border-top: none;
     border-bottom-right-radius: 2px;
     border-bottom-left-radius: 2px;
@@ -132,7 +138,7 @@ body {
     width: 20px;
     height: 20px;
 
-    background-color: var(--grey-120);
+    background-color: black;
 
     mask-repeat: no-repeat;
     mask-size: contain;
@@ -151,13 +157,16 @@ body {
 
 .email:focus-within::before,
 .password:focus-within::before {
-    border-width: 2px;
+    border-width: 3px;
     border-top: none;
+    border-bottom-width: 4px;
 }
 
 .email:focus-within input, .password:focus-within input{
     background-size: 30px;
 }
+
+/* This is making autofilled email address not to change font and baground, it will take week */
 
 .email input:autofill,
 .password input:autofill,
@@ -166,38 +175,65 @@ body {
     caret-color: #fff;
     transition: background-color 600000s 0s, color 600000s 0s;
 
-    -webkit-text-fill-color: #fff;   /* text color, since normal `color` gets overridden */
+    -webkit-text-fill-color: #fff;   
 }
 
-#login-form button {
-    position: relative;
-
-    align-self: center;
+#form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
 
     width: 100%;
-    max-width: 150px;
-    margin-top: clamp(10px, 0.5vw, 30px);
+    padding: 5px;
+}
+
+
+
+#form-actions button , #form-actions .signup {
+    position: relative;
+    flex: 1; 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 80px;
+    margin-top: clamp(10px, 10.5vw, 50px);
     padding: clamp(4px, 1vw, 8px) clamp(8px, 2vw, 16px);
     border: none;
 
     font: inherit;
-    font-size: 20px;
+    font-size: var(--font-basic-size);
     font-weight: 400;
-    color: #e2e3e7;
+    color: black;
+    text-align: center;
+    text-decoration: none;
     
     background-color: transparent;
 
     transition: transform 0.15s, background-color 0.15s;
 }
 
+#form-actions .signup { 
+    border: #e2e3e7;
+    white-space: nowrap;
+    background-color: #b5ced2;
+}
 
-#login-form button:hover, #login-form button:focus-visible{
+
+#form-actions .signup:hover {
     transform: scale(1.15);
-    background-color: #51678e;
+    background-color: var(--grey-120);
+    outline: none; 
+}
+
+#form-actions button:hover {
+    transform: scale(1.15);
+    background-color: var(--grey-120);
     outline: none;
 }
 
-#login-form button::before{
+#form-actions button::before{
     pointer-events: none;
     content: "";
 
@@ -207,13 +243,13 @@ body {
     left: 0;
 
     height: 8px;
-    border: 1px solid var(--grey-120);
+    border: 2px solid black;
     border-top: none;
     border-bottom-right-radius: 2px;
     border-bottom-left-radius: 2px;
 }
 
-#login-form button::after{
+#form-actions button::after {
     pointer-events: none;
     content: "";
 
@@ -223,7 +259,7 @@ body {
     left: 0;
 
     height: 8px;
-    border: 1px solid var(--grey-120);
+    border: 2px solid black;
     border-bottom: none;
     border-bottom-right-radius: 2px;
     border-bottom-left-radius: 2px;
@@ -234,15 +270,49 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
     .email, .password,
-    #login-form button,
-    #login-form button span {
+    #form-actions button,
+    #form-actions button span {
         transition: none;
     }
 
     .email:hover, .password:hover,
     .email:focus-within, .password:focus-within,
-    #login-form button:hover,
-    #login-form button:focus-visible {
+    #form-actions button:hover,
+    #form-actions .signup:hover,
+    #form-actions button:focus-visible {
         transform: none;
     }
+}
+
+/* This turns off hover zoom on touch screens */
+
+@media (hover: hover) {
+    .email:hover, .password:hover { transform: scale(1.1); }
+}
+
+@media (width <= 600px) {
+    :root {
+        --font-basic-size: 18px;
+    }
+
+    .login-card {
+        max-width: 340px;          /* was 260px, so the card uses more of the screen */
+    }
+
+    #login-form {
+        max-width: 340px;
+        gap: 28px;                 /* more space between fields for fingers */
+    }
+
+    .email::after, .password::after {
+        width: 24px;               /* bigger icons */
+        height: 24px;
+    }
+
+    .email input,
+    .password input,
+    #form-actions button,
+    #form-actions .signup {
+        min-height: 44px;
+}
 }

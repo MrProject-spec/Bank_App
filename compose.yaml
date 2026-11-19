@@ -117,12 +117,10 @@ services:
   # FRONTEND
   # Nngingx unprivileged is exposing on port 8080 not on 80 (which is reserved for root access)
   frontend_service:
-    image: nginxinc/nginx-unprivileged:alpine
+    build: ./frontend
     restart: unless-stopped
     ports:
       - "8080:8080" 
-    volumes:
-      - ./frontend/public:/usr/share/nginx/html:ro
     networks:
       - frontend_net
     depends_on:
