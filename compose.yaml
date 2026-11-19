@@ -40,8 +40,6 @@ services:
     build:
       context: ./backend
       target: production
-    ports:
-      - "8000:8000"
     environment:
       <<: *app-environment
 
