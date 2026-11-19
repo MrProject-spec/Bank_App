@@ -66,6 +66,7 @@ body {
 
 .email, .password {
     position: relative;
+
     display: block;
     flex-direction: row;
 
@@ -182,23 +183,29 @@ body {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
+    align-items: center;
     justify-content: space-between;
 
     width: 100%;
-    padding: 5px;
+    margin-top: clamp(10px, 10.5vw, 50px);
+    padding: 5px; 
 }
 
-
+#form-actions p {
+    flex: 0 1; 
+    text-align: center;
+}
 
 #form-actions button , #form-actions .signup {
-    position: relative;
-    flex: 1; 
+    position: relative; 
+
     display: flex;
+    flex: 1;
     align-items: center;
     justify-content: center;
+
     width: 100%;
     max-width: 80px;
-    margin-top: clamp(10px, 10.5vw, 50px);
     padding: clamp(4px, 1vw, 8px) clamp(8px, 2vw, 16px);
     border: none;
 
@@ -213,6 +220,7 @@ body {
 
     transition: transform 0.15s, background-color 0.15s;
 }
+
 
 #form-actions .signup { 
     border: #e2e3e7;
@@ -290,22 +298,22 @@ body {
     .email:hover, .password:hover { transform: scale(1.1); }
 }
 
-@media (width <= 600px) {
+@media (width <= 800px) {
     :root {
         --font-basic-size: 18px;
     }
 
     .login-card {
-        max-width: 340px;          /* was 260px, so the card uses more of the screen */
+        max-width: 340px;         
     }
 
     #login-form {
-        max-width: 340px;
-        gap: 28px;                 /* more space between fields for fingers */
+        gap: 28px;
+        max-width: 340px;                
     }
 
     .email::after, .password::after {
-        width: 24px;               /* bigger icons */
+        width: 24px;             
         height: 24px;
     }
 
@@ -314,5 +322,17 @@ body {
     #form-actions button,
     #form-actions .signup {
         min-height: 44px;
-}
+    }
+
+    #form-actions button,
+    #form-actions .signup {
+        max-width: none;
+    }
+ 
+    #form-actions p {
+        flex: 0 0 auto; 
+        text-align: center;
+
+    }
+    
 }

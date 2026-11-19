@@ -23,6 +23,19 @@ networks:
 
 services:
   # BACKEND
+  migrate_service:
+    build: 
+      context: ./backend
+      target: production
+    command: /venv/bin/alembic upgrade head
+    environment:
+      <<: *app-environment
+    networks:
+      - backend_net
+    depends_on:
+      db_service:
+        condition: service_healthy
+
   backend_service:
     build:
       context: ./backend
@@ -37,6 +50,8 @@ services:
       - frontend_net
 
     depends_on:
+      migrate_service:
+        condition: service_completed_successfully
       redis_service:
         condition: service_healthy
       db_service:
@@ -98,10 +113,6 @@ services:
       context: ./backend
       target: builder
     command: ruff check .
-    environment:
-      <<: *app-environment
-    networks:
-      - backend_net
     
   pyright_service:
     profiles: ["dev"]
@@ -109,13 +120,10 @@ services:
       context: ./backend
       target: builder
     command: pyright
-    environment:
-      <<: *app-environment
-    networks:
-      - backend_net
+
 
   # FRONTEND
-  # Nngingx unprivileged is exposing on port 8080 not on 80 (which is reserved for root access)
+  # Ngingx unprivileged is exposing on port 8080 not on 80 (which is reserved for root access)
   frontend_service:
     build: ./frontend
     restart: unless-stopped
