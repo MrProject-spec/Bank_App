@@ -6,9 +6,10 @@
 
 FROM nginxinc/nginx-unprivileged:alpine
 
-# only the website files go into the served folder
-
+# Copy our custom configuration
+COPY default.conf /etc/nginx/conf.d/default.conf
 COPY public/ /usr/share/nginx/html/
+
 
 # Expose port 8080 for web traffic // exposed for readeability, docker is exposing ports
 EXPOSE 8080
