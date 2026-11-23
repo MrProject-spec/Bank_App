@@ -13,12 +13,26 @@ env:
   JWT_SECRET_KEY: ci-only-secret-key-1234567890abcdef
 
 jobs:
+  lint:
+    name: Ruff lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --only-dev
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+
   test:
+    needs: lint
     defaults:
       run:
         working-directory: backend 
     runs-on: ubuntu-latest
-    name: Lint, type-check and test
+    name: Type-check and test
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,11 +40,8 @@ jobs:
           fetch-depth: 0
 
       - name: Build dev image
-        run: docker compose --profile dev build ruff_service pyright_service tests_service
+        run: docker compose --profile dev build pyright_service tests_service
         
-      - name: Ruff lint
-        run: docker compose --profile dev run --rm --no-deps ruff_service
-
       - name: Pyright
         run: docker compose --profile dev run --rm --no-deps pyright_service
 

@@ -104,13 +104,6 @@ services:
         condition: service_healthy
     networks:
       - backend_net
-
-  ruff_service:
-    profiles: ["dev"]
-    build:
-      context: ./backend
-      target: builder
-    command: ruff check .
     
   pyright_service:
     profiles: ["dev"]
