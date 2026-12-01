@@ -36,13 +36,15 @@ services:
       db_service:
         condition: service_healthy
 
+  # Uvicorn is set on PORT 8000 so backend is on port 8000
   backend_service:
     build:
       context: ./backend
       target: production
     environment:
       <<: *app-environment
-
+    ports:
+      - 8000:8000
     networks:
       - backend_net
       - frontend_net
@@ -118,6 +120,7 @@ services:
   frontend_service:
     build: ./frontend
     restart: unless-stopped
+    # when i implement another reverse proxy for all projects one needs to set 127.0.0.1:8080:8080 so it wont be accesible from internet
     ports:
       - "8080:8080" 
     networks:
