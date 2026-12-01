@@ -5,15 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">    
     <title>Login | Bank App</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/index.js" defer> </script>
 </head>
 <body>
     <div class="login-card">
         <form id="login-form">
             <div class="email">
-                <input type="email" name="email" placeholder="Email Address" aria-label="Email" required>
+                <input type="email" name="email" placeholder="Email Address" aria-label="Email" autocomplete="email" required>
             </div>
             <div class="password">
-                <input type="password" name="password" placeholder="Password" aria-label="Password" required>
+                <input type="password" name="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
             </div>
         </form>
         <div id="form-actions">
