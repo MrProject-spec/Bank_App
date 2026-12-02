@@ -6,6 +6,7 @@
     --neon-10: #06a6c2;
     --button-radius: 20px;
     --font-basic-size: 16px;
+    
 }
 
 * {
@@ -165,6 +166,23 @@ body {
     border-bottom-width: 4px;
 }
 
+.sing-name input,
+.sing-email input,
+.sing-password input {
+    padding: .3em 0.3em 0.5em;
+    border: none;
+    
+    font: inherit;
+    color: var(--grey-11);
+    
+    background-color: white;
+    background-repeat: no-repeat;           
+    background-position: left center;    
+    background-size: 24px;
+    outline: none;
+}
+
+
 .email:focus-within input, .password:focus-within input{
     background-size: 30px;
 }
@@ -179,6 +197,19 @@ body {
     transition: background-color 600000s 0s, color 600000s 0s;
 
     -webkit-text-fill-color: #fff;   
+}
+
+.logout button {
+    cursor: pointer;
+
+    flex: 1;
+
+    border: none;
+
+    font-size: var(--font-basic-size);
+    color: white;
+
+    background-color: transparent;
 }
 
 #form-actions {
@@ -197,6 +228,19 @@ body {
     flex: 0 1; 
     text-align: center;
 }
+
+
+
+.show-block .actions button {
+    border: 1px  transparent solid;
+    font-size: var(--font-basic-size);
+    transition: background-color 0.15s linear;
+}
+
+.show-block .actions button:hover {
+    background-color: #b0b1b4c0;
+}
+
 
 #form-actions button , #form-actions .signup {
     position: relative; 
@@ -236,6 +280,8 @@ body {
     background-color: var(--grey-120);
     outline: none; 
 }
+
+
 
 #form-actions button:hover {
     transform: scale(1.15);
@@ -302,7 +348,7 @@ body {
 
 @media (width <= 800px) {
     :root {
-        --font-basic-size: 18px;
+        --font-basic-size: 14px;
     }
 
     .login-card {
@@ -342,6 +388,15 @@ body {
 
 /* DASHBOARD */
 
+.logout {
+    display: flex;
+    justify-content: center;  
+    padding: 10px; 
+}
+
+
+
+
 .is-hidden {
     visibility: hidden;
     opacity: 0;
@@ -372,20 +427,24 @@ body {
     flex-direction: column;
 
     width: 70svw;
-    height: 85svh;
+    height: 90svh;
     padding: 30px;
     border: 2px solid black;
 
-    font-size: 1.20rem;
+    font-size: var(--font-basic-size);
     color: black;
 
     visibility: hidden;
     background-color: rgb(255 255 255 / 70.5%);
+    
+    @media (width <= 800px) {
+        width: 100svw;
+    }
 }
 
 .user-basic-info {
     display: flex;
-    flex: 1;
+    flex: 0;
     flex-direction: column;
     gap: 10px;
 
@@ -403,8 +462,12 @@ body {
 }
 
 .show-block {
-    width: 100%;
-    height: 60svh;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;   
+
+    height: 50svh;
+    min-height: 0;      
     padding: 30px;
     border: 2px solid black;
 
@@ -420,12 +483,32 @@ body {
     border-bottom: 2px solid black;
 }
 
-.show-block .actions button {
-    border: 1px  transparent solid;
-    font-size: 1.2rem;
-    transition: background-color 0.15s linear;
+
+
+.show-screen {
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+    padding: 20px;
+    
+    @media (width <= 800px) {
+        padding: 0;
+    }
 }
 
-.show-block .actions button:hover {
-    background-color: #b0b1b4c0;
+.account-div {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 0;
+    background-color: white;
+}
+
+
+
+/* SIGN UP PAGE */
+
+
+
+#form-actions > :only-child {
+    margin-inline: auto;
 }
