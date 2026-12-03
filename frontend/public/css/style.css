@@ -503,12 +503,17 @@ body {
     background-color: white;
 }
 
+.select-input {
+    min-width: 10svw;
+    min-height: 3svh;
+    margin: 1svw;
+}
 
 
 /* SIGN UP PAGE */
 
 
-
 #form-actions > :only-child {
     margin-inline: auto;
 }
+

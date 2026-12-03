@@ -43,7 +43,7 @@ async function loadUser() {
     }
 }
 
-loadUser();
+loadUser().catch(err => console.error(err));
 
 /*
     sessionStorage.setItem("lastCard", i);
@@ -58,7 +58,7 @@ async function loadAccounts() {
 
         data.forEach((obj, i) => {
             const objDiv = document.createElement("div");
-            
+
             objDiv.classList.add("account-div")
             if (i % 2 == 0) {
                 objDiv.style.backgroundColor = "#e0dede";
@@ -84,14 +84,112 @@ const buttonShowAccounts = document.querySelector("#show-accounts")
 
 buttonShowAccounts.addEventListener("click", () => {
     showScreen.replaceChildren(); 
-    loadAccounts();
+    loadAccounts().catch(err => console.error(err));
 });
-
-
 
 
 const buttonLogout = document.querySelector(".logout")
 
 buttonLogout.addEventListener("click", () => {
     window.location.replace("/index.html");
+});
+
+
+const buttonCreateAccounts = document.querySelector("#create-account")
+
+buttonCreateAccounts.addEventListener("click", () => {
+    showScreen.replaceChildren();
+
+    const divContainer = document.createElement("div");
+
+    /* Account type select */
+    const accountTypes = ["Personal", "Business", "Savings"];
+
+    const accountTypeSelect = document.createElement("select");
+    accountTypeSelect.classList.add("select-input");
+    accountTypeSelect.name = "accountType";
+    accountTypeSelect.required = true;
+
+    const accountTypePlaceholder = document.createElement("option");
+    accountTypePlaceholder.value = "";
+    accountTypePlaceholder.textContent = "Pick Account Type";
+    accountTypePlaceholder.disabled = true;
+    accountTypePlaceholder.selected = true;
+    accountTypeSelect.appendChild(accountTypePlaceholder);
+
+    accountTypes.forEach(accountType => {
+        const option = document.createElement("option");
+        option.value = accountType;
+        option.textContent = accountType;
+        accountTypeSelect.appendChild(option);
+    });
+
+    divContainer.appendChild(accountTypeSelect);
+
+    /* Currency select */
+    const currencies = ["JPY", "EUR", "USD", "GBP"];
+
+    const currencySelect = document.createElement("select");
+    currencySelect.classList.add("select-input");
+    currencySelect.name = "currency";
+    currencySelect.required = true;
+
+    const currencyPlaceholder = document.createElement("option");
+    currencyPlaceholder.value = "";
+    currencyPlaceholder.textContent = "Pick Account Currency";
+    currencyPlaceholder.disabled = true;
+    currencyPlaceholder.selected = true;
+    currencySelect.appendChild(currencyPlaceholder);
+
+    currencies.forEach(currency => {
+        const option = document.createElement("option");
+        option.value = currency;
+        option.textContent = currency;
+        currencySelect.appendChild(option);
+    });
+
+    divContainer.appendChild(currencySelect);
+
+    /* Submit button */
+    const submitButton = document.createElement("button");
+    submitButton.textContent = "Create account";
+    submitButton.classList.add("select-input");
+
+    submitButton.addEventListener("click", async () => {
+        const accountType = accountTypeSelect.value;
+        const currency = currencySelect.value;
+
+        if (!accountType || !currency) {
+            alert("Please pick both account type and currency");
+            return;
+        }
+    
+        try {
+            const response = await fetch("/api/account/create", 
+            {method: "POST", headers: { "Content-Type": "application/json" }, 
+            body: JSON.stringify({ 
+                account_name: accountType, 
+                currency: currency 
+                })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.detail || `Request failed: ${response.status}`);
+            }
+
+            const data = await response.json();
+            console.log("Account created:", data);
+
+        }
+        catch {
+            console.error(error)
+            alert(error.message);
+        }
+
+    });
+
+    divContainer.appendChild(submitButton);
+
+    showScreen.appendChild(divContainer);
 });
