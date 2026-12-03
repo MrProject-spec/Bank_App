@@ -175,11 +175,15 @@ buttonCreateAccounts.addEventListener("click", () => {
 
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.detail || `Request failed: ${response.status}`);
+                const detail = errorData.detail;
+                const message = Array.isArray(detail)
+                    ? detail.map(d => d.msg).join(", ")
+                    : detail || `Request failed: ${response.status}`;
+                throw new Error(message);
             }
 
             const data = await response.json();
-            console.log("Account created:", data);
+            console.log(data);
 
         }
         catch {
@@ -192,4 +196,165 @@ buttonCreateAccounts.addEventListener("click", () => {
     divContainer.appendChild(submitButton);
 
     showScreen.appendChild(divContainer);
+});
+
+
+const buttonDeposit = document.querySelector("#deposit-money")
+
+buttonDeposit.addEventListener("click", async () => {
+    showScreen.replaceChildren();
+
+    const divContainer = document.createElement("div");
+
+    /* Deposit value*/
+    const depositInput = document.createElement("input");
+    depositInput.classList.add("value-input")
+    depositInput.placeholder = "Deposit value"
+    divContainer.appendChild(depositInput);
+
+
+    /* Account ID value*/
+
+    const accountIdInput = document.createElement("input");
+    accountIdInput.classList.add("value-input")
+    accountIdInput.placeholder = "account_id (Show Accounts)"
+
+    divContainer.appendChild(accountIdInput);
+
+
+
+    /* Submit button */
+    const submitButton = document.createElement("button");
+    submitButton.textContent = "Deposit";
+    submitButton.classList.add("select-input");
+
+    submitButton.addEventListener("click", async () => {
+
+        if (!accountIdInput.value || !depositInput.value) {
+            alert("Enter both account ID and amount");
+            return;
+        }
+        
+        try {
+            const response = await fetch(`/api/account/deposit?account_id=${encodeURIComponent(accountIdInput.value)}`, 
+            {method: "POST", headers: { "Content-Type": "application/json" }, 
+            body: JSON.stringify({ 
+                amount_to_deposit: depositInput.value 
+                })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                const detail = errorData.detail;
+                const message = Array.isArray(detail)
+                    ? detail.map(d => d.msg).join(", ")
+                    : detail || `Request failed: ${response.status}`;
+                throw new Error(message);
+            }
+            const data = await response.json();
+            console.log(data);
+
+        }
+        catch (error) {
+            console.error(error)
+            alert(error.message);
+        }
+
+    });
+
+    divContainer.appendChild(submitButton);
+    showScreen.appendChild(divContainer);
+
+});
+
+
+const buttonWithdraw = document.querySelector("#withdraw-money")
+
+buttonWithdraw.addEventListener("click", async () => {
+    showScreen.replaceChildren();
+    
+    
+    const divContainer = document.createElement("div");
+
+    /* Submit button */
+    const submitButton = document.createElement("button");
+    submitButton.textContent = "Withdraw";
+    submitButton.classList.add("select-input");
+
+    submitButton.addEventListener("click", async () => {
+        try {
+            const response = await fetch("/api/account/withdraw", 
+            {method: "POST", headers: { "Content-Type": "application/json" }, 
+            body: JSON.stringify({ 
+                account_id: XXX, 
+                amount_to_withdraw: XXX 
+                })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.detail || `Request failed: ${response.status}`);
+            }
+            const data = await response.json();
+            console.log(data);
+
+        }
+        catch {
+            console.error(error)
+            alert(error.message);
+        }
+
+    });
+
+    divContainer.appendChild(submitButton);
+    showScreen.appendChild(divContainer);
+
+});
+
+
+
+
+
+const buttonTransfere = document.querySelector("#transfere-money")
+
+buttonTransfere.addEventListener("click", async () => {
+    showScreen.replaceChildren();
+
+
+    
+    const divContainer = document.createElement("div");
+
+    /* Submit button */
+    const submitButton = document.createElement("button");
+    submitButton.textContent = "Transfere";
+    submitButton.classList.add("select-input");
+
+    submitButton.addEventListener("click", async () => {
+        try {
+            const response = await fetch("/api/account/transfer", 
+            {method: "POST", headers: { "Content-Type": "application/json" }, 
+            body: JSON.stringify({ 
+                acc_from: XXX, 
+                acc_to: XXX,
+                transfer_amount: XXX
+                })
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({}));
+                throw new Error(errorData.detail || `Request failed: ${response.status}`);
+            }
+            const data = await response.json();
+            console.log(data);
+        }
+        catch {
+            console.error(error)
+            alert(error.message);
+        }
+
+    });
+
+    divContainer.appendChild(submitButton);
+    showScreen.appendChild(divContainer);
+
 });
