@@ -504,18 +504,19 @@ body {
 }
 
 .select-input {
-    font-size: var(--font-basic-size);
     min-width: 10svw;
     min-height: 3svh;
     margin: 1svw;
+    font-size: var(--font-basic-size);
 }
 
 .value-input {
-    padding-left: 5px;
-    font-size: var(--font-basic-size);
     min-width: 10svw;
     min-height: 3svh;
     margin: 1svw;
+    padding-left: 5px;
+
+    font-size: var(--font-basic-size);
 }
 
 /* SIGN UP PAGE */

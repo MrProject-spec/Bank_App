@@ -276,6 +276,19 @@ buttonWithdraw.addEventListener("click", async () => {
     
     const divContainer = document.createElement("div");
 
+    /* Withdraw value*/
+    const withdrawInput = document.createElement("input");
+    withdrawInput.classList.add("value-input")
+    withdrawInput.placeholder = "Withdraw value"
+    divContainer.appendChild(withdrawInput);
+
+    /* Account ID value*/
+
+    const accountIdInput = document.createElement("input");
+    accountIdInput.classList.add("value-input")
+    accountIdInput.placeholder = "account_id (Show Accounts)"
+    divContainer.appendChild(accountIdInput);
+
     /* Submit button */
     const submitButton = document.createElement("button");
     submitButton.textContent = "Withdraw";
@@ -283,23 +296,32 @@ buttonWithdraw.addEventListener("click", async () => {
 
     submitButton.addEventListener("click", async () => {
         try {
-            const response = await fetch("/api/account/withdraw", 
+
+            if (!accountIdInput.value || !withdrawInput.value) {
+                alert("Enter both account ID and amount");
+            return;
+        }
+
+            const response = await fetch(`/api/account/withdraw?account_id=${encodeURIComponent(accountIdInput.value)}`, 
             {method: "POST", headers: { "Content-Type": "application/json" }, 
-            body: JSON.stringify({ 
-                account_id: XXX, 
-                amount_to_withdraw: XXX 
+            body: JSON.stringify({  
+                amount_to_withdraw: withdrawInput.value 
                 })
             });
 
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.detail || `Request failed: ${response.status}`);
+                const detail = errorData.detail;
+                const message = Array.isArray(detail)
+                    ? detail.map(d => d.msg).join(", ")
+                    : detail || `Request failed: ${response.status}`;
+                throw new Error(message);
             }
             const data = await response.json();
             console.log(data);
 
         }
-        catch {
+        catch (error) {
             console.error(error)
             alert(error.message);
         }
@@ -320,9 +342,27 @@ const buttonTransfere = document.querySelector("#transfere-money")
 buttonTransfere.addEventListener("click", async () => {
     showScreen.replaceChildren();
 
-
-    
     const divContainer = document.createElement("div");
+
+    /* Transfere value*/
+    const transfereInput = document.createElement("input");
+    transfereInput.classList.add("value-input")
+    transfereInput.placeholder = "Transfere value"
+    divContainer.appendChild(transfereInput);
+
+    /* Account ID value*/
+    const accountIdInputFrom = document.createElement("input");
+    accountIdInputFrom.classList.add("value-input")
+    accountIdInputFrom.placeholder = "account_id from (Show Accounts)"
+    divContainer.appendChild(accountIdInputFrom);
+
+    /* Account ID value*/
+    const accountIdInputTo = document.createElement("input");
+    accountIdInputTo.classList.add("value-input")
+    accountIdInputTo.placeholder = "account_id to (Show Accounts)"
+    divContainer.appendChild(accountIdInputTo);
+
+
 
     /* Submit button */
     const submitButton = document.createElement("button");
@@ -334,20 +374,24 @@ buttonTransfere.addEventListener("click", async () => {
             const response = await fetch("/api/account/transfer", 
             {method: "POST", headers: { "Content-Type": "application/json" }, 
             body: JSON.stringify({ 
-                acc_from: XXX, 
-                acc_to: XXX,
-                transfer_amount: XXX
+                acc_from: accountIdInputFrom.value, 
+                acc_to: accountIdInputTo.value,
+                transfer_amount: transfereInput.value
                 })
             });
 
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.detail || `Request failed: ${response.status}`);
+                const detail = errorData.detail;
+                const message = Array.isArray(detail)
+                    ? detail.map(d => d.msg).join(", ")
+                    : detail || `Request failed: ${response.status}`;
+                throw new Error(message);
             }
             const data = await response.json();
             console.log(data);
         }
-        catch {
+        catch (error) {
             console.error(error)
             alert(error.message);
         }
