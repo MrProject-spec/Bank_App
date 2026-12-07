@@ -5,10 +5,9 @@ from alembic import context
 from dotenv import load_dotenv
 from sqlalchemy import URL, engine_from_config, pool
 
-from bank_api.db.models.base_model import Base
-
 # This has to be here because a table only gets registered when Python runs the file that defines its class.
 from bank_api.db.models import accounts, transactions, users  # noqa: F401
+from bank_api.db.models.base_model import Base
 
 # So it will input local env variables
 load_dotenv()
