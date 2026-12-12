@@ -29,7 +29,7 @@ Bank_App/
 ├── frontend/           # Frontend + nginx config
 ├── docker-compose.yml
 ├── .env.example
-└── README.md
+├── README.md
 └── Some other stuff, not important
 ```
 
