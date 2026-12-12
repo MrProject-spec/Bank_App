@@ -3,6 +3,8 @@ name: Main Workflow
 on:
   pull_request:
     branches: [ "main" ]
+  push:
+    branches: [ "main" ]
   workflow_dispatch:
 
 # this var needs to be set bc git actions: fresh machine,doesn't automatically have local environment or configuration files
@@ -14,6 +16,7 @@ env:
 
 jobs:
   lint:
+    if: github.event_name != 'push'
     name: Ruff lint
     runs-on: ubuntu-latest
     defaults:
@@ -27,6 +30,7 @@ jobs:
       - run: uv run --no-sync ruff format --check .
 
   test:
+    if: github.event_name != 'push'
     needs: lint
     defaults:
       run:
@@ -73,4 +77,46 @@ jobs:
         if: always()
         run: docker compose -p migration-env down -v --remove-orphans
 
+  deploy:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
 
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          target: production
+          push: true
+          tags: |
+            ghcr.io/mrbeny-spec/bank-backend:latest
+            ghcr.io/mrbeny-spec/bank-backend:${{ github.sha }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          build-args: |
+            APP_VERSION=${{ github.sha }}
+          tags: |
+            ghcr.io/mrbeny-spec/bank-frontend:latest
+            ghcr.io/mrbeny-spec/bank-frontend:${{ github.sha }}
+
+      - uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          fingerprint: ${{ secrets.VPS_FINGERPRINT }}
+          script: deploy
+
+    

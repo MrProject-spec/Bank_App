@@ -28,6 +28,13 @@ loginForm.addEventListener("submit", async (event) => {
     }
 });
 
-
+fetch("/version.txt")
+  .then((res) => (res.ok ? res.text() : "unknown"))
+  .then((sha) => {
+    document.getElementById("app-version").textContent = sha.trim().slice(0, 7);
+  })
+  .catch(() => {
+    document.getElementById("app-version").textContent = "unknown";
+  });
 
 

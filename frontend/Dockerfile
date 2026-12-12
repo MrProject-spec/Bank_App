@@ -11,5 +11,10 @@ COPY default.conf /etc/nginx/conf.d/default.conf
 COPY public/ /usr/share/nginx/html/
 
 
+ARG APP_VERSION=dev
+USER root
+RUN echo "$APP_VERSION" > /usr/share/nginx/html/version.txt
+USER 101
+
 # Expose port 8080 for web traffic // exposed for readeability, docker is exposing ports
 EXPOSE 8080
