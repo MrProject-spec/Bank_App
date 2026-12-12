@@ -98,8 +98,8 @@ jobs:
           target: production
           push: true
           tags: |
-            ghcr.io/mrbeny-spec/bank-backend:latest
-            ghcr.io/mrbeny-spec/bank-backend:${{ github.sha }}
+            ghcr.io/mrproject-spec/bank-backend:latest
+            ghcr.io/mrproject-spec/bank-backend:${{ github.sha }}
 
       - uses: docker/build-push-action@v6
         with:
@@ -108,8 +108,8 @@ jobs:
           build-args: |
             APP_VERSION=${{ github.sha }}
           tags: |
-            ghcr.io/mrbeny-spec/bank-frontend:latest
-            ghcr.io/mrbeny-spec/bank-frontend:${{ github.sha }}
+            ghcr.io/mrproject-spec/bank-frontend:latest
+            ghcr.io/mrproject-spec/bank-frontend:${{ github.sha }}
 
       - uses: appleboy/ssh-action@v1
         with:
